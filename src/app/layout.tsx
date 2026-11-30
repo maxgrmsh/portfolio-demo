@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "@/components/Button/Button";
+import { Navigation } from "@/components/Navigation/Navigation";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -7,10 +10,67 @@ export const metadata: Metadata = {
   description: "Автоматизую рутину медіа й команд з AI-агентами.",
 };
 
+/** Shared menu for the header and the footer. Anchors start with "/" so they work from any page. */
+const navItems = [
+  { label: "Кейси", href: "/#cases" },
+  { label: "Виступи", href: "/#talks" },
+  { label: "Про мене", href: "/#about" },
+  { label: "Контакти", href: "/#contact" },
+];
+
+const footerLinkClass =
+  "font-mono text-caption uppercase outline-ink hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="uk" className={fontVariables}>
-      <body>{children}</body>
+      <body>
+        <div className="min-h-screen bg-grid">
+          <header className="mx-auto flex w-full max-w-page items-center justify-between gap-4 px-4 py-6">
+            <Link
+              href="/"
+              className="flex items-center font-mono text-lead outline-ink focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              maxharmash
+              <span aria-hidden="true" className="h-6 w-3 bg-accent motion-safe:animate-blink" />
+            </Link>
+            <div className="flex items-center gap-8">
+              <Navigation items={navItems} />
+              <div className="hidden md:block">
+                <Button variant="secondary" href="/#contact">
+                  Написати
+                </Button>
+              </div>
+            </div>
+          </header>
+
+          <main className="mx-auto w-full max-w-page px-4 pb-section">{children}</main>
+
+          <footer className="border-t border-line">
+            <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-8 md:flex-row md:items-center md:justify-between">
+              <Link
+                href="/"
+                className="flex items-center font-mono text-lead outline-ink focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                maxharmash
+                <span aria-hidden="true" className="h-6 w-3 bg-accent" />
+              </Link>
+              <nav aria-label="Навігація у футері">
+                <ul className="flex flex-wrap gap-x-6 gap-y-3">
+                  {navItems.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className={footerLinkClass}>
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <p className="font-mono text-caption text-ink-muted">© 2026 maxharmash</p>
+            </div>
+          </footer>
+        </div>
+      </body>
     </html>
   );
 }
