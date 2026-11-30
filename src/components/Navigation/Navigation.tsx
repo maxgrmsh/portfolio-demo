@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../Button/Button";
 
@@ -16,7 +17,9 @@ export interface NavigationProps {
   items?: NavigationItem[];
   /**
    * `href` поточної сторінки. Цей пункт підсвічується як активний
-   * і отримує `aria-current="page"`. На сайті передавай поточний шлях.
+   * і отримує `aria-current="page"`. Без пропса береться поточна адреса сторінки
+   * (`usePathname`): пункт активний і на вкладених сторінках (`/works/case` → `/works`).
+   * Порожній рядок вимикає підсвічування.
    */
   activeHref?: string;
   /** Назва меню для скрінрідерів (`aria-label` у `<nav>`). */
@@ -46,6 +49,8 @@ export function Navigation({
   label = "Головне меню",
 }: NavigationProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const current = activeHref ?? pathname;
   const panelId = useId();
   const toggleId = useId();
   const rootRef = useRef<HTMLElement>(null);
@@ -72,7 +77,10 @@ export function Navigation({
   }, [open, toggleId]);
 
   const renderItem = (item: NavigationItem) => {
-    const active = item.href === activeHref;
+    // Exact page, or a page nested under it; "/" only matches the home page itself.
+    const active =
+      Boolean(current) &&
+      (item.href === current || (item.href !== "/" && current.startsWith(`${item.href}/`)));
     return (
       <li key={item.href}>
         <Link

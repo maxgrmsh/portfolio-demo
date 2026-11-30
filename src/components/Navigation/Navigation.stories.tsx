@@ -12,7 +12,7 @@ const description = `
 | Пропс | Значення | За замовчуванням |
 |---|---|---|
 | \`items\` | масив \`{ label, href }\` | Роботи \`/works\`, Про мене \`/about\`, Контакти \`/contact\` |
-| \`activeHref\` | \`href\` поточної сторінки | немає: активного пункту немає |
+| \`activeHref\` | \`href\` активного пункту; \`""\` вимикає підсвічування | поточна адреса сторінки (\`usePathname\`) |
 | \`label\` | назва меню для скрінрідерів | «Головне меню» |
 
 ### Варіанти і стани
@@ -23,6 +23,7 @@ const description = `
 - **hover**: текст \`accent-ink\` (4,6:1 до \`canvas\`).
 - **focus** (Tab): суцільний контур \`ink\` завтовшки 2 з відступом 2 (16,9:1 до \`canvas\`).
 - **активний**: текст \`accent-ink\` і лінія \`accent-ink\` під пунктом (4,6:1); посилання має \`aria-current="page"\`. Активний пункт відрізняється не лише кольором, а й лінією.
+  Без \`activeHref\` компонент сам бере адресу сторінки: пункт активний на своїй сторінці й на вкладених (\`/works/case\` підсвічує \`/works\`). У Controls це варіант «за адресою сторінки», адреса в історії — \`/about\`.
 
 **Вузький екран** (менше \`md\`):
 
@@ -37,7 +38,7 @@ const description = `
 ### Коли використовувати
 
 - Одна навігація в шапці кожної сторінки.
-- \`activeHref\` передавай завжди, коли сторінка є в меню: так людина бачить, де вона.
+- \`activeHref\` зазвичай не потрібен: на сайті активний пункт визначається за адресою сторінки. Передавай його, лише щоб підсвітити інший пункт, або \`""\`, щоб не підсвічувати жодного.
 
 ### Коли не використовувати
 
@@ -50,8 +51,8 @@ const description = `
 \`\`\`tsx
 import { Navigation } from "@/components/Navigation/Navigation";
 
-// у шапці сторінки «Роботи»
-<Navigation activeHref="/works" />
+// у шапці (layout): активний пункт за адресою сторінки
+<Navigation />
 
 // власні пункти
 <Navigation
@@ -69,12 +70,24 @@ const meta = {
   tags: ["autodocs"],
   parameters: {
     docs: { description: { component: description } },
+    // Page address the story pretends to be on, for the "за адресою сторінки" option.
+    nextjs: { appDirectory: true, navigation: { pathname: "/about" } },
   },
   argTypes: {
     activeHref: {
       name: "Активний пункт (activeHref)",
-      control: { type: "select", labels: { "": "немає", "/works": "Роботи", "/about": "Про мене", "/contact": "Контакти" } },
-      options: ["", "/works", "/about", "/contact"],
+      control: {
+        type: "select",
+        labels: {
+          auto: "за адресою сторінки (/about)",
+          none: "немає",
+          "/works": "Роботи",
+          "/about": "Про мене",
+          "/contact": "Контакти",
+        },
+      },
+      options: ["auto", "none", "/works", "/about", "/contact"],
+      mapping: { auto: undefined, none: "" },
     },
     items: { control: false },
     label: { control: "text" },
