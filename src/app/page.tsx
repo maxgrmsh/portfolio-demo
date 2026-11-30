@@ -71,9 +71,7 @@ export default function Home() {
             <Button size="lg" href="#contact">
               Розказати про задачу →
             </Button>
-            <Button size="lg" variant="secondary" href="#cases">
-              Дивитись кейси
-            </Button>
+            {/* "Дивитись кейси" (#cases) is hidden until the cases section is back on the page. */}
           </div>
 
           {/* Hand-written note: decorative, only where there is room for it. */}

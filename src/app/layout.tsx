@@ -10,10 +10,11 @@ export const metadata: Metadata = {
   description: "Автоматизую рутину медіа й команд з AI-агентами.",
 };
 
-/** Shared menu for the header and the footer. Anchors start with "/" so they work from any page. */
+/**
+ * Shared menu for the header and the footer. Anchors start with "/" so they work from any page.
+ * "Кейси" (/#cases) and "Виступи" (/#talks) are hidden until those sections exist on the home page.
+ */
 const navItems = [
-  { label: "Кейси", href: "/#cases" },
-  { label: "Виступи", href: "/#talks" },
   { label: "Про мене", href: "/#about" },
   { label: "Контакти", href: "/#contact" },
 ];
