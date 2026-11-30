@@ -1,6 +1,7 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import portraitWorkbench from "@/assets/portrait-workbench.jpg";
+import portraitHero from "@/assets/portrait-hero.jpg";
 import { ContactForm } from "@/app/_components/ContactForm";
 import { Button } from "@/components/Button/Button";
 import { Navigation } from "@/components/Navigation/Navigation";
@@ -29,6 +30,20 @@ function highlight(text: string, n: number) {
     </>
   );
 }
+
+/** Numbered section label: "01 AI для медіа й команд". */
+function SectionLabel({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <>
+      <span className="border border-accent-ink px-2">{footnote(n)}</span>
+      {children}
+    </>
+  );
+}
+
+const labelClass = "flex items-center gap-3 font-mono text-caption uppercase text-accent-ink";
+const linkClass =
+  "font-mono text-caption uppercase outline-ink hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /** Hand-drawn arrow from the design, pointing up-left at the title. */
 function ScribbleArrow() {
@@ -73,9 +88,8 @@ export default function Home() {
           className="mt-8 grid gap-8 md:mt-section md:grid-cols-12 md:gap-6"
         >
           <div className="relative flex flex-col items-start gap-6 md:col-span-8">
-            <p className="flex items-center gap-3 font-mono text-caption uppercase text-accent-ink">
-              <span className="border border-accent-ink px-2">01</span>
-              AI для медіа й команд
+            <p className={labelClass}>
+              <SectionLabel n={1}>AI для медіа й команд</SectionLabel>
             </p>
             <h1 id="hero-title" className="font-mono text-heading md:text-display">
               Автоматизую рутину медіа й команд з&nbsp;AI&#8209;агентами
@@ -104,10 +118,13 @@ export default function Home() {
             </div>
           </div>
 
-          <div
-            role="img"
-            aria-label="Фото (плейсхолдер)"
-            className="aspect-portrait w-full bg-line md:col-span-4 md:w-5/6 md:justify-self-end"
+          <Image
+            src={portraitHero}
+            alt="Чоловік у світлій лляній сорочці стоїть біля стіни з приколотими схемами процесів і помаранчевими стікерами"
+            placeholder="blur"
+            preload
+            sizes="(min-width: 1224px) 340px, (min-width: 768px) 28vw, 100vw"
+            className="aspect-portrait w-full object-cover md:col-span-4 md:w-5/6 md:justify-self-end"
           />
         </section>
 
@@ -115,12 +132,8 @@ export default function Home() {
           aria-labelledby="services-title"
           className="mt-section grid gap-8 md:grid-cols-12 md:gap-6"
         >
-          <h2
-            id="services-title"
-            className="flex items-center gap-3 font-mono text-caption uppercase text-accent-ink md:col-span-12"
-          >
-            <span className="border border-accent-ink px-2">02</span>
-            Що я роблю
+          <h2 id="services-title" className={`${labelClass} md:col-span-12`}>
+            <SectionLabel n={2}>Що я роблю</SectionLabel>
           </h2>
 
           <div className="flex flex-col gap-8 md:col-span-8">
@@ -144,26 +157,25 @@ export default function Home() {
               ))}
             </ol>
           </div>
+        </section>
 
-          {/* Photo pinned to the board like a sticker: frame, tape, slight tilt, offset down. */}
-          <div className="relative w-5/6 justify-self-center rotate-2 border border-line bg-surface p-3 md:col-span-4 md:mt-section md:w-full md:justify-self-start">
-            <span
-              aria-hidden="true"
-              className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-3 bg-accent"
-            />
-            <Image
-              src={portraitWorkbench}
-              alt="Людина схилилася над верстаком і креслить олівцем, на стіні позаду приколоті ескізи інтерфейсів"
-              placeholder="blur"
-              sizes="(min-width: 768px) 33vw, 85vw"
-              className="aspect-portrait w-full object-cover"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-8 -left-6 -rotate-6 whitespace-nowrap font-hand text-heading text-accent"
-            >
-              це я!
-            </span>
+        <section
+          id="about"
+          aria-labelledby="about-title"
+          className="mt-section grid scroll-mt-8 gap-8 md:grid-cols-12 md:gap-6"
+        >
+          <h2 id="about-title" className={`${labelClass} md:col-span-12`}>
+            <SectionLabel n={3}>Про мене коротко</SectionLabel>
+          </h2>
+          <div className="flex flex-col gap-4 font-sans text-lead md:col-span-8">
+            <p>
+              Я починаю не з агентів, а з процесу: дивлюся, де команда щодня втрачає години на
+              однакові дії.
+            </p>
+            <p className="text-ink-muted">
+              Цю частину забирають агенти й інструменти за один клік. Рішення, перевірка й
+              творча робота лишаються за людьми, а команду я вчу працювати з AI самостійно.
+            </p>
           </div>
         </section>
 
@@ -173,9 +185,8 @@ export default function Home() {
           className="mt-section grid scroll-mt-8 gap-8 border border-line bg-surface p-6 md:p-8 lg:grid-cols-12 lg:gap-6"
         >
           <div className="flex flex-col items-start gap-6 lg:col-span-5">
-            <p className="flex items-center gap-3 font-mono text-caption uppercase text-accent-ink">
-              <span className="border border-accent-ink px-2">03</span>
-              Заявка
+            <p className={labelClass}>
+              <SectionLabel n={4}>Заявка</SectionLabel>
             </p>
             <h2 id="contact-title" className="font-mono text-heading">
               Розкажіть про задачу
@@ -190,6 +201,30 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-8 md:flex-row md:items-center md:justify-between">
+          <Link
+            href="/"
+            className="flex items-center font-mono text-lead outline-ink focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            maxharmash
+            <span aria-hidden="true" className="h-6 w-3 bg-accent" />
+          </Link>
+          <nav aria-label="Навігація у футері">
+            <ul className="flex flex-wrap gap-x-6 gap-y-3">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className="font-mono text-caption text-ink-muted">© 2026 maxharmash</p>
+        </div>
+      </footer>
     </div>
   );
 }
