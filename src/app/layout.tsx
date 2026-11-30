@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 };
 
 /**
- * Shared menu for the header and the footer. Anchors start with "/" so they work from any page.
- * "Кейси" (/#cases) and "Виступи" (/#talks) are hidden until those sections exist on the home page.
+ * Shared menu for the header and the footer: links go to pages, not to sections of the home page.
+ * "Кейси" and "Виступи" are hidden until those pages exist.
  */
 const navItems = [
-  { label: "Про мене", href: "/#about" },
-  { label: "Контакти", href: "/#contact" },
+  { label: "Про мене", href: "/about" },
+  { label: "Контакти", href: "/contact" },
 ];
 
 const footerLinkClass =
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex items-center gap-8">
               <Navigation items={navItems} />
               <div className="hidden md:block">
-                <Button variant="secondary" href="/#contact">
+                <Button variant="secondary" href="/contact">
                   Написати
                 </Button>
               </div>
@@ -48,7 +48,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="mx-auto w-full max-w-page px-4 pb-section">{children}</main>
 
           <footer className="border-t border-line">
-            <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-8 md:flex-row md:items-center md:justify-between">
+            {/* Logo, menu and copyright centred: stacked below md, one row from md. */}
+            <div className="mx-auto flex w-full max-w-page flex-col items-center gap-6 px-4 py-8 text-center md:flex-row md:justify-center md:gap-8">
               <Link
                 href="/"
                 className="flex items-center font-mono text-lead outline-ink focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -57,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span aria-hidden="true" className="h-6 w-3 bg-accent" />
               </Link>
               <nav aria-label="Навігація у футері">
-                <ul className="flex flex-wrap gap-x-6 gap-y-3">
+                <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3">
                   {navItems.map((item) => (
                     <li key={item.href}>
                       <Link href={item.href} className={footerLinkClass}>

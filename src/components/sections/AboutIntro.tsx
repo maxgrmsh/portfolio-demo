@@ -1,5 +1,5 @@
 import Image from "next/image";
-import portraitHero from "@/assets/portrait-hero.jpg";
+import aboutWorkflow from "@/assets/about-workflow.jpg";
 import { Button } from "@/components/Button/Button";
 
 /**
@@ -26,14 +26,14 @@ export function AboutIntro() {
         <p className="font-sans text-lead text-ink-muted">
           Рішення ухвалюють люди, рутину виконують агенти.
         </p>
-        <Button size="lg" href="/#contact">
+        <Button size="lg" href="/contact">
           Розказати про задачу →
         </Button>
       </div>
 
       <Image
-        src={portraitHero}
-        alt="Чоловік у світлій лляній сорочці стоїть біля стіни з приколотими схемами процесів і помаранчевими стікерами"
+        src={aboutWorkflow}
+        alt="Чоловік у світлій лляній сорочці малює маркером схему процесу на аркуші на стіні, поруч помаранчеві стікери"
         placeholder="blur"
         preload
         sizes="(min-width: 1224px) 340px, (min-width: 768px) 28vw, 100vw"

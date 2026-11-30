@@ -68,7 +68,7 @@ export default function Home() {
             Рішення — за людьми, рутина — за агентами.
           </p>
           <div className="flex flex-wrap gap-4">
-            <Button size="lg" href="#contact">
+            <Button size="lg" href="/contact">
               Розказати про задачу →
             </Button>
             {/* "Дивитись кейси" (#cases) is hidden until the cases section is back on the page. */}
@@ -144,6 +144,11 @@ export default function Home() {
             Цю частину забирають агенти й інструменти за один клік. Рішення, перевірка й
             творча робота лишаються за людьми, а команду я вчу працювати з AI самостійно.
           </p>
+          <div>
+            <Button variant="secondary" href="/about">
+              Більше про мене →
+            </Button>
+          </div>
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import { Button } from "@/components/Button/Button";
 
 /**
- * About page: call to action that leads to the request form on the home page.
+ * About page: call to action that leads to the contact page.
  * Below md text and button stack; from md the button moves to the right of the text.
  */
 export function AboutContact() {
@@ -22,8 +22,8 @@ export function AboutContact() {
           Можна без готового ТЗ: опишіть, який процес з&apos;їдає час і скільки людей у ньому.
         </p>
       </div>
-      <Button size="lg" href="/#contact">
-        Перейти до заявки →
+      <Button size="lg" href="/contact">
+        Перейти до контактів →
       </Button>
     </section>
   );

@@ -1,4 +1,6 @@
-/** Projects from the site plan (section 5). Plain text: case pages do not exist yet. */
+import { InfoCard } from "@/components/InfoCard/InfoCard";
+
+/** Projects from the site plan (section 5). Plain cards: case pages do not exist yet. */
 const projects = [
   { title: "Тренінг ЦЕДЕМ", result: "Менше рутини в роботі журналіста" },
   { title: "Система бренду в коді", result: "Тексти й рендер — на агентах" },
@@ -21,12 +23,8 @@ export function AboutExperience() {
 
       <ul className="grid gap-6 md:grid-cols-3">
         {projects.map((project) => (
-          <li
-            key={project.title}
-            className="flex flex-col gap-3 border border-line bg-surface p-6"
-          >
-            <h3 className="font-mono text-lead">{project.title}</h3>
-            <p className="font-sans text-body text-ink-muted">{project.result}</p>
+          <li key={project.title}>
+            <InfoCard title={project.title} description={project.result} />
           </li>
         ))}
       </ul>
