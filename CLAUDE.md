@@ -28,7 +28,7 @@
 - Радіуси: `rounded-control`, `rounded-card` (обидва 0, кути прямі).
 - Пропорції: `aspect-cover` (21:8, обкладинка кейса), `aspect-portrait` (5:6, портрет).
 - Відступи: тільки 8, 12, 16, 24, 32 px, тобто 2, 3, 4, 6, 8 у класах, і іменований `section` для проміжків між секціями.
-- Сторінки: головна (`src/app/page.tsx`) зібрана з компонентів `Navigation`, `Button`, `WorkCard` на токенах.
+- Сторінки: головна (`src/app/(site)/page.tsx`) зібрана з компонентів `Navigation`, `Button`, `WorkCard` на токенах.
 
 ## Компоненти
 
@@ -48,7 +48,20 @@
 - Tailwind не повідомляє про невідомий клас, тому після кожної зміни перевіряй, що в коді немає класів, яких немає в `@theme`.
 - Змінився `@theme`: онови `Foundations/Tokens` і перезапусти `npm run dev`.
 - Компоненти й токени переглядаємо тільки в Storybook (`npm run storybook`), тимчасових сторінок на сайті не створюємо.
-- Шапка і футер — лише в `src/app/layout.tsx`, сторінки їх не повторюють.
+- Шапка і футер — лише в `src/app/(site)/layout.tsx`, сторінки їх не повторюють.
+- Сторінки сайту кладемо в `src/app/(site)/`. Кореневих layout два: сайту (`(site)/layout.tsx`) і адмінки (`(admin)/layout.tsx`); спільного `src/app/layout.tsx` немає й не додаємо.
+
+## CMS (Keystatic)
+
+- Конфіг: `keystatic.config.ts` у корені проєкту. Режим залежить від запуску:
+  - продакшн-збірка (живий сайт на Vercel) — GitHub-режим, репозиторій `maxgrmsh/portfolio-demo`: кожне збереження — коміт одразу в `main`, Vercel його деплоїть. Гілок в адмінці не створюємо;
+  - `npm run dev` — локальний режим, правки йдуть у файли проєкту;
+  - `NEXT_PUBLIC_KEYSTATIC_GITHUB=1 npm run dev` — GitHub-режим локально, лише щоб створити GitHub App з екрана налаштування Keystatic (адмінку відкривати на `http://127.0.0.1:3000/keystatic`, для цього в `next.config.ts` є `allowedDevOrigins: ["127.0.0.1"]`).
+- Змінні GitHub-режиму: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`. Keystatic записує їх у `.env` після створення GitHub App; на Vercel їх треба додати в Environment Variables. Без них збірка проходить (обробник `src/app/api/keystatic/` створюється при першому запиті), але адмінка на живому сайті не працює.
+- Адмінка: `/keystatic` (`npm run dev`), код у `src/app/(admin)/keystatic/`, API — `src/app/api/keystatic/`. Інтерфейс і підказки полів — англійською, простою мовою. Стилі й токени сайту на адмінку не поширюються.
+- Колекція «Work»: кейси в `src/content/work/<slug>.mdoc` (поля зверху, текст кейсу нижче).
+- Картинки кейсів: `public/images/work/<slug>/`. Теку зі slug Keystatic додає сам. Це виняток із правила про `src/assets`.
+- Сайт кейси ще не читає: сторінок `/work/...` немає.
 
 ## Форма заявки
 
