@@ -1,0 +1,42 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { createReader } from "@keystatic/core/reader";
+import { imageSize } from "image-size";
+import config from "../../keystatic.config";
+
+/**
+ * Reads the cases straight from the project files (src/content/work).
+ * It works the same in every storage mode: on the live site each admin save is a commit,
+ * Vercel rebuilds the site, and the files are on disk during the build.
+ */
+export const reader = createReader(process.cwd(), config);
+
+export interface CaseLink {
+  slug: string;
+  title: string;
+  order: number;
+}
+
+/** Published cases (without drafts), sorted by the Order field. */
+export async function getPublishedCases(): Promise<CaseLink[]> {
+  const entries = await reader.collections.work.all();
+  return entries
+    .filter(({ entry }) => !entry.draft)
+    .map(({ slug, entry }) => ({ slug, title: entry.title, order: entry.order }))
+    .sort((a, b) => a.order - b.order);
+}
+
+/** Fallback size when a picture cannot be read: keeps the layout instead of breaking the page. */
+const fallbackSize = { width: 1600, height: 900 };
+
+/** Size of a picture from `public` by its site path, e.g. /images/work/<slug>/cover.jpg. */
+export async function getImageSize(src: string): Promise<{ width: number; height: number }> {
+  if (!src.startsWith("/")) return fallbackSize;
+  try {
+    const file = await readFile(path.join(process.cwd(), "public", src));
+    const { width, height } = imageSize(file);
+    return width && height ? { width, height } : fallbackSize;
+  } catch {
+    return fallbackSize;
+  }
+}

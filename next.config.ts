@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Keystatic's GitHub sign-in sends you back to 127.0.0.1, so the dev server must accept that origin.
   allowedDevOrigins: ["127.0.0.1"],
+  // Case pages read the .mdoc files and picture sizes from disk; keep them next to the server code on Vercel.
+  outputFileTracingIncludes: {
+    "/work/*": ["./src/content/work/**/*", "./public/images/work/**/*"],
+  },
   // Storybook is built into public/storybook (npm run build) and opened at /storybook.
   async rewrites() {
     return [{ source: "/storybook", destination: "/storybook/index.html" }];
