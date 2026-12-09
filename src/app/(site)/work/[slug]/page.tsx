@@ -4,13 +4,14 @@ import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getImageSize, getPublishedCases, reader } from "@/lib/work";
-import { CaseContent, collectImageSources } from "./CaseContent";
+import { getPreview, type CaseReader } from "@/lib/preview";
+import { getImageSize, getPublishedCases, isPreviewImage, previewImageSrc, reader } from "@/lib/work";
+import { CaseContent, collectImageSources, mapImageSources } from "./CaseContent";
 
 /** Stand-in slug when there are no published cases: Cache Components need at least one param. It shows 404. */
 const NO_CASES = "__no-cases__";
 
-/** One page per published case. Drafts get no page. */
+/** One page per published case. Drafts get no page; in preview they are rendered on request. */
 export async function generateStaticParams() {
   const cases = await getPublishedCases();
   return cases.length ? cases.map(({ slug }) => ({ slug })) : [{ slug: NO_CASES }];
@@ -28,6 +29,12 @@ async function getCaseMeta(slug: string) {
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const preview = await getPreview();
+  if (preview.status === "on") {
+    const entry = await preview.reader.collections.work.read(slug).catch(() => null);
+    return entry ? { title: `Превʼю: ${entry.title} — maxharmash`, robots: { index: false } } : {};
+  }
+
   const meta = await getCaseMeta(slug);
   if (!meta) return {};
   return {
@@ -41,27 +48,37 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   };
 }
 
-const labelClass = "flex items-center gap-3 font-mono text-caption uppercase text-accent-ink";
-const termClass = "font-mono text-caption uppercase text-ink-muted";
+/** Where the case is read from: deployed files (`off`), files on disk with drafts (`local`), GitHub main (`remote`). */
+type Source = "off" | "local" | "remote";
 
-/** The whole case page, or null for a draft or a missing case (the page then shows 404). */
-async function renderCase(slug: string) {
-  "use cache";
-  cacheLife("max");
+/** Everything the case page shows, or null for a missing case (and for a draft outside preview). */
+async function loadCase(source: CaseReader, slug: string, mode: Source) {
+  const entry = await source.collections.work.read(slug);
+  if (!entry || (entry.draft && mode === "off")) return null;
 
-  const entry = await reader.collections.work.read(slug);
-  if (!entry || entry.draft) return null;
+  const tree = Markdoc.transform((await entry.content()).node);
+  // In remote preview, pictures that are only in GitHub so far go through /api/preview/image.
+  if (mode === "remote") await mapImageSources(tree, previewImageSrc);
+  const cover = entry.cover && mode === "remote" ? await previewImageSrc(entry.cover) : entry.cover;
 
-  const { node } = await entry.content();
-  const tree = Markdoc.transform(node);
-  const sources = entry.cover ? [entry.cover, ...collectImageSources(tree)] : collectImageSources(tree);
+  const sources = cover ? [cover, ...collectImageSources(tree)] : collectImageSources(tree);
   const sizes = new Map(await Promise.all(sources.map(async (src) => [src, await getImageSize(src)] as const)));
-  const coverSize = entry.cover ? sizes.get(entry.cover) : undefined;
 
   // The next case in the Order list; after the last one comes the first.
   const cases = await getPublishedCases();
   const index = cases.findIndex((item) => item.slug === slug);
   const next = cases.length > 1 ? cases[(index + 1) % cases.length] : undefined;
+
+  return { entry, cover, tree, sizes, next };
+}
+
+const labelClass = "flex items-center gap-3 font-mono text-caption uppercase text-accent-ink";
+const termClass = "font-mono text-caption uppercase text-ink-muted";
+
+/** The case page itself. */
+function CaseView({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadCase>>> }) {
+  const { entry, cover, tree, sizes, next } = data;
+  const coverSize = cover ? sizes.get(cover) : undefined;
 
   return (
     <article aria-labelledby="case-title" className="mt-8 flex flex-col gap-8 md:mt-section">
@@ -69,6 +86,8 @@ async function renderCase(slug: string) {
         <p className={labelClass}>
           <span className="border border-accent-ink px-2">{String(entry.order).padStart(2, "0")}</span>
           Кейс
+          {/* Seen only in preview: outside it drafts have no page. */}
+          {entry.draft && <span className="bg-accent px-2 text-ink">Чернетка</span>}
         </p>
         <h1 id="case-title" className="font-mono text-heading md:text-display">
           {entry.title}
@@ -76,13 +95,14 @@ async function renderCase(slug: string) {
         {entry.summary && <p className="font-sans text-lead text-ink-muted">{entry.summary}</p>}
       </header>
 
-      {entry.cover && coverSize && (
+      {cover && coverSize && (
         <Image
-          src={entry.cover}
+          src={cover}
           alt={entry.coverAlt}
           width={coverSize.width}
           height={coverSize.height}
           preload
+          unoptimized={isPreviewImage(cover)}
           sizes="(min-width: 1224px) 1192px, 100vw"
           className="aspect-cover w-full rounded-card border border-line object-cover"
         />
@@ -138,10 +158,36 @@ async function renderCase(slug: string) {
   );
 }
 
-/** Case page: content from Keystatic (src/content/work/<slug>.mdoc). Header and footer come from the layout. */
+/** Published case from the deployed files, cached until the next deploy. Null shows 404. */
+async function renderCase(slug: string) {
+  "use cache";
+  cacheLife("max");
+  const data = await loadCase(reader, slug, "off");
+  return data ? <CaseView data={data} /> : null;
+}
+
+/**
+ * Case page: content from Keystatic (src/content/work/<slug>.mdoc). Header and footer come from the layout.
+ * In preview (with the admin sign-in) drafts are shown too, read fresh on every request, not from the cache.
+ */
 export default async function WorkCasePage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
-  const page = await renderCase(slug);
+  const preview = await getPreview();
+
+  let page;
+  if (preview.status === "on") {
+    try {
+      const data = await loadCase(preview.reader, slug, preview.remote ? "remote" : "local");
+      page = data ? <CaseView data={data} /> : null;
+    } catch (error) {
+      // GitHub did not answer (or the sign-in expired mid-way): show the published version instead.
+      console.error("Case preview failed, showing the published version:", error);
+      page = await renderCase(slug);
+    }
+  } else {
+    page = await renderCase(slug);
+  }
+
   if (!page) notFound();
   return page;
 }

@@ -65,6 +65,10 @@
 - Текст кейсу (Markdoc) рендерить `CaseContent.tsx` поруч зі сторінкою: класи для кожного тегу в `tagClasses`, лише токени. Розміри картинок беруться з файлів (`image-size`). Новий тип блоку в тексті кейсу — додай його класи в `tagClasses`.
 - Якщо кейсів без Draft немає, `generateStaticParams` повертає заглушку `__no-cases__` (з Cache Components порожній список ламає збірку).
 - Сітка карток кейсів — `src/app/_components/WorkGrid.tsx` (`"use cache"`, дані з `getWorkCards()` у `src/lib/work.ts`): на сторінці «Роботи» (`src/app/(site)/work/page.tsx`) усі кейси без Draft, на головній `limit={3}`. Порядок — поле Order.
+- Превʼю чернеток (Next.js Draft Mode). Кнопка Preview в адмінці (`previewUrl` колекції Work) відкриває `/api/preview/start?slug=<slug>`. На живому сайті превʼю вмикається лише з cookie `keystatic-gh-access-token` (її ставить Keystatic після входу) і лише якщо цей токен має право запису в репозиторій; окремого токена немає. Локально в local-режимі вхід не потрібен.
+- У превʼю сторінка кейса читає `main` з GitHub через `createGitHubReader` (`src/lib/preview.ts`, `getPreview()`), без кешу, тож видно чернетки й зміни ще до деплою. Картинки, яких ще немає в деплої, віддає `/api/preview/image/...` з GitHub. Сітки на головній і `/work` у превʼю показують лише опубліковане.
+- Плашка превʼю з кнопкою «Вийти з превʼю» — `src/app/_components/PreviewBanner.tsx` у `(site)/layout.tsx`; вихід — Server Action `exitPreview` (`src/app/actions/preview.ts`), веде на `/work`. Без превʼю все як раніше: опубліковане береться з кешу, чернеток не видно. Cookies читаються лише коли превʼю ввімкнене, інакше сторінки перестали б бути статичними.
+- Репозиторій публічний: чернетки (`draft: true`) можна прочитати на GitHub, на сайті — лише в превʼю.
 - `outputFileTracingIncludes` у `next.config.ts` кладе файли кейсів і картинки поруч із серверним кодом для `/`, `/work` і `/work/*`. Нова сторінка, що читає кейси, — додай її туди.
 
 ## Форма заявки

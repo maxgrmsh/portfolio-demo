@@ -2,6 +2,7 @@ import Markdoc, { type RenderableTreeNode, type Tag } from "@markdoc/markdoc";
 import Image from "next/image";
 import Link from "next/link";
 import { createElement, type ReactNode } from "react";
+import { isPreviewImage } from "@/lib/work";
 
 type Node = RenderableTreeNode | RenderableTreeNode[];
 type ImageSizes = Map<string, { width: number; height: number }>;
@@ -22,6 +23,19 @@ const tagClasses: Record<string, string> = {
   code: "font-mono text-body",
 };
 
+/** Changes every picture src in the case text (preview: pictures not yet deployed). */
+export async function mapImageSources(node: Node, map: (src: string) => Promise<string>): Promise<void> {
+  if (Array.isArray(node)) {
+    await Promise.all(node.map((child) => mapImageSources(child, map)));
+    return;
+  }
+  if (!Markdoc.Tag.isTag(node)) return;
+  if (node.name === "img" && typeof node.attributes.src === "string") {
+    node.attributes.src = await map(node.attributes.src);
+  }
+  await mapImageSources(node.children, map);
+}
+
 /** Every src of the pictures in the case text, to read their sizes before rendering. */
 export function collectImageSources(node: Node): string[] {
   if (Array.isArray(node)) return node.flatMap(collectImageSources);
@@ -40,6 +54,7 @@ function CaseImage({ tag, sizes }: { tag: Tag; sizes: ImageSizes }) {
       width={size.width}
       height={size.height}
       sizes="(min-width: 1224px) 790px, (min-width: 768px) 66vw, 100vw"
+      unoptimized={isPreviewImage(src)}
       className="h-auto w-full rounded-card border border-line"
     />
   );
@@ -73,9 +88,11 @@ function renderNode(node: Node, sizes: ImageSizes, key?: number): ReactNode {
     );
   }
 
+  // The page title is the only <h1>: a "#" heading in the case text becomes a section heading.
+  const tagName = name === "h1" ? "h2" : name;
   return createElement(
-    name,
-    { key, className: tagClasses[name] },
+    tagName,
+    { key, className: tagClasses[tagName] },
     children.length ? renderChildren() : undefined,
   );
 }

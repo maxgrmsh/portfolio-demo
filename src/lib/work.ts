@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createReader } from "@keystatic/core/reader";
 import { imageSize } from "image-size";
@@ -39,6 +39,25 @@ export async function getImageSize(src: string): Promise<{ width: number; height
   } catch {
     return fallbackSize;
   }
+}
+
+/**
+ * Picture address for the case page in preview: pictures already deployed are served as usual,
+ * pictures that are only in GitHub main so far go through /api/preview/image.
+ */
+export async function previewImageSrc(src: string): Promise<string> {
+  if (!src.startsWith("/images/work/")) return src;
+  try {
+    await access(path.join(process.cwd(), "public", src));
+    return src;
+  } catch {
+    return `/api/preview/image${src}`;
+  }
+}
+
+/** Pictures served by /api/preview/image skip the Next.js image optimizer: it cannot pass the sign-in cookie. */
+export function isPreviewImage(src: string): boolean {
+  return src.startsWith("/api/preview/image/");
 }
 
 export interface WorkCardData {

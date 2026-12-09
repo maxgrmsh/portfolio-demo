@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/Button/Button";
 import { Navigation } from "@/components/Navigation/Navigation";
+import { PreviewBanner } from "@/app/_components/PreviewBanner";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="uk" className={fontVariables}>
       <body>
         <div className="min-h-screen bg-grid">
+          <PreviewBanner />
           <header className="mx-auto flex w-full max-w-page items-center justify-between gap-4 px-4 py-6">
             <Link
               href="/"

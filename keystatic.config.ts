@@ -6,6 +6,12 @@ const workImages = {
   publicPath: "/images/work/",
 };
 
+/** The site's GitHub repository: the admin saves here, and draft previews read from its main branch. */
+export const githubRepo = "maxgrmsh/portfolio-demo";
+
+/** Allowed case slugs: lowercase English letters, numbers and single hyphens between words. */
+export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 /**
  * Where the admin saves edits.
  * - Live site (production build): GitHub mode, every save is a commit straight to main, which Vercel deploys.
@@ -17,7 +23,7 @@ const useGitHub =
 
 export default config({
   storage: useGitHub
-    ? { kind: "github", repo: { owner: "maxgrmsh", name: "portfolio-demo" } }
+    ? { kind: "github", repo: githubRepo }
     : { kind: "local" },
   ui: {
     brand: { name: "Portfolio admin" },
@@ -28,6 +34,8 @@ export default config({
       // One file per case: src/content/work/<slug>.mdoc (fields on top, case text below).
       path: "src/content/work/*",
       slugField: "slug",
+      // "Preview" button in the admin: opens the case on the site in preview mode, drafts included.
+      previewUrl: "/api/preview/start?slug={slug}",
       // Document in the centre, the other fields in the sidebar.
       entryLayout: "content",
       format: { contentField: "content" },
@@ -45,7 +53,7 @@ export default config({
           validation: {
             isRequired: true,
             pattern: {
-              regex: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+              regex: slugPattern,
               message:
                 "Use only lowercase English letters, numbers and hyphens between words, for example food-delivery-redesign.",
             },
