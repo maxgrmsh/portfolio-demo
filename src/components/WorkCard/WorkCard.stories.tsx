@@ -13,7 +13,7 @@ const description = `
 | \`title\` | назва роботи або продукту | обовʼязковий |
 | \`description\` | один рядок про задачу чи результат | обовʼязковий |
 | \`href\` | адреса сторінки кейса | обовʼязковий |
-| \`cover\` | картинка, імпортована з \`src/assets\` | обовʼязковий |
+| \`cover\` | картинка, імпортована з \`src/assets\`, або обкладинка кейса з Keystatic \`{ src, width, height }\` | без неї — порожня рамка \`surface\` |
 | \`coverAlt\` | опис обкладинки; \`""\`, якщо вона декоративна | обовʼязковий |
 
 ### Варіанти і стани
@@ -26,7 +26,7 @@ const description = `
 
 ### Токени
 
-\`aspect-cover\`, \`rounded-card\`, \`line\`, \`ink\`, \`ink-muted\`, \`accent-ink\`, \`font-mono\`, \`font-sans\`, \`text-body\`, відступи 2, 3.
+\`aspect-cover\`, \`rounded-card\`, \`line\`, \`surface\`, \`ink\`, \`ink-muted\`, \`accent-ink\`, \`font-mono\`, \`font-sans\`, \`text-body\`, відступи 2, 3.
 
 ### Коли використовувати
 
@@ -48,7 +48,7 @@ import cover from "@/assets/work-cover-dashboard.jpg";
 <ul className="grid gap-6 md:grid-cols-3">
   <li>
     <WorkCard
-      href="/works/analytics-dashboard"
+      href="/work/analytics-dashboard"
       cover={cover}
       coverAlt="Дашборд аналітики з графіком продажів"
       title="Аналітика для SaaS"
@@ -58,7 +58,7 @@ import cover from "@/assets/work-cover-dashboard.jpg";
 </ul>
 \`\`\`
 
-Картинки кладемо в \`src/assets\` і імпортуємо: файли з \`public/\` у Storybook не видно.
+Картинки для історій кладемо в \`src/assets\` і імпортуємо: файли з \`public/\` у Storybook не видно. На сайті картки кейсів отримують обкладинки з Keystatic через \`getWorkCards()\` (\`src/lib/work.ts\`), без розмитого прев'ю.
 `;
 
 const meta = {
@@ -78,7 +78,7 @@ const meta = {
   args: {
     title: "Аналітика для SaaS",
     description: "Дашборд, який команда відкриває щоранку",
-    href: "/works/analytics-dashboard",
+    href: "/work/analytics-dashboard",
     cover,
     coverAlt: "Дашборд аналітики з графіком продажів",
   },

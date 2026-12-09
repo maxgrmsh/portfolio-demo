@@ -10,13 +10,17 @@ export interface WorkCardProps {
   /** Адреса сторінки кейса. Уся картка — одне посилання. */
   href: string;
   /**
-   * Обкладинка, імпортована з `src/assets`:
-   * `import cover from "@/assets/cover.jpg"`. Не з `public/`.
+   * Обкладинка: імпорт із `src/assets` (`import cover from "@/assets/cover.jpg"`)
+   * або картинка кейса з Keystatic у вигляді `{ src, width, height }` (див. `getWorkCards`).
+   * Без неї на місці обкладинки порожня рамка тієї самої пропорції.
    */
-  cover: StaticImageData;
+  cover?: StaticImageData;
   /** Опис обкладинки для скрінрідерів. Порожній рядок, якщо картинка лише декоративна. */
   coverAlt: string;
 }
+
+const coverClass =
+  "aspect-cover w-full rounded-card border border-line transition-colors group-hover:border-ink";
 
 /**
  * Картка роботи для сітки кейсів: обкладинка у пропорції `aspect-cover`,
@@ -31,13 +35,18 @@ export function WorkCard({ title, description, href, cover, coverAlt }: WorkCard
         "outline-ink focus-visible:outline-2 focus-visible:outline-offset-2"
       }
     >
-      <Image
-        src={cover}
-        alt={coverAlt}
-        placeholder="blur"
-        sizes="(min-width: 768px) 33vw, 100vw"
-        className="aspect-cover w-full rounded-card border border-line object-cover transition-colors group-hover:border-ink"
-      />
+      {cover ? (
+        <Image
+          src={cover}
+          alt={coverAlt}
+          // Blur preview exists only for imported pictures; Keystatic covers load without it.
+          placeholder={cover.blurDataURL ? "blur" : "empty"}
+          sizes="(min-width: 768px) 33vw, 100vw"
+          className={`${coverClass} object-cover`}
+        />
+      ) : (
+        <span aria-hidden="true" className={`${coverClass} block bg-surface`} />
+      )}
       <span className="flex flex-col gap-2">
         <span className="font-mono text-body text-ink transition-colors group-hover:text-accent-ink">
           {title}

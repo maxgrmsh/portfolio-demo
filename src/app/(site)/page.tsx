@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import portraitHero from "@/assets/portrait-hero.jpg";
 import { ContactForm } from "@/app/_components/ContactForm";
+import { WorkGrid } from "@/app/_components/WorkGrid";
 import { Button } from "@/components/Button/Button";
 
 /** Hand-written notes for the numbered theses (placeholders until the service list is final). */
@@ -71,7 +72,9 @@ export default function Home() {
             <Button size="lg" href="/contact">
               Розказати про задачу →
             </Button>
-            {/* "Дивитись кейси" (#cases) is hidden until the cases section is back on the page. */}
+            <Button variant="secondary" size="lg" href="/work">
+              Дивитись кейси
+            </Button>
           </div>
 
           {/* Hand-written note: decorative, only where there is room for it. */}
@@ -96,12 +99,24 @@ export default function Home() {
         />
       </section>
 
+      <section aria-labelledby="cases-title" className="mt-section flex flex-col gap-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="cases-title" className={labelClass}>
+            <SectionLabel n={2}>Останні кейси</SectionLabel>
+          </h2>
+          <Button variant="secondary" href="/work">
+            Усі роботи →
+          </Button>
+        </div>
+        <WorkGrid limit={3} />
+      </section>
+
       <section
         aria-labelledby="services-title"
         className="mt-section grid gap-8 md:grid-cols-12 md:gap-6"
       >
         <h2 id="services-title" className={`${labelClass} md:col-span-12`}>
-          <SectionLabel n={2}>Що я роблю</SectionLabel>
+          <SectionLabel n={3}>Що я роблю</SectionLabel>
         </h2>
 
         <div className="flex flex-col gap-8 md:col-span-8">
@@ -133,7 +148,7 @@ export default function Home() {
         className="mt-section grid scroll-mt-8 gap-8 md:grid-cols-12 md:gap-6"
       >
         <h2 id="about-title" className={`${labelClass} md:col-span-12`}>
-          <SectionLabel n={3}>Про мене коротко</SectionLabel>
+          <SectionLabel n={4}>Про мене коротко</SectionLabel>
         </h2>
         <div className="flex flex-col gap-4 font-sans text-lead md:col-span-8">
           <p>
@@ -159,7 +174,7 @@ export default function Home() {
       >
         <div className="flex flex-col items-start gap-6 lg:col-span-5">
           <p className={labelClass}>
-            <SectionLabel n={4}>Заявка</SectionLabel>
+            <SectionLabel n={5}>Заявка</SectionLabel>
           </p>
           <h2 id="contact-title" className="font-mono text-heading">
             Розкажіть про задачу

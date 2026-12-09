@@ -40,3 +40,29 @@ export async function getImageSize(src: string): Promise<{ width: number; height
     return fallbackSize;
   }
 }
+
+export interface WorkCardData {
+  slug: string;
+  title: string;
+  summary: string;
+  cover?: { src: string; width: number; height: number };
+  coverAlt: string;
+}
+
+/** Published cases for WorkCard grids, in Order. `limit` keeps only the first ones. */
+export async function getWorkCards(limit?: number): Promise<WorkCardData[]> {
+  const entries = await reader.collections.work.all();
+  const published = entries
+    .filter(({ entry }) => !entry.draft)
+    .sort((a, b) => a.entry.order - b.entry.order)
+    .slice(0, limit);
+  return Promise.all(
+    published.map(async ({ slug, entry }) => ({
+      slug,
+      title: entry.title,
+      summary: entry.summary,
+      cover: entry.cover ? { src: entry.cover, ...(await getImageSize(entry.cover)) } : undefined,
+      coverAlt: entry.coverAlt,
+    })),
+  );
+}

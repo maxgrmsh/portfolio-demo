@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 
 /**
  * Shared menu for the header and the footer: links go to pages, not to sections of the home page.
- * "Кейси" and "Виступи" are hidden until those pages exist.
+ * "Виступи" is hidden until that page exists.
  */
 const navItems = [
+  { label: "Роботи", href: "/work" },
   { label: "Про мене", href: "/about" },
   { label: "Контакти", href: "/contact" },
 ];
