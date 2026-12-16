@@ -26,7 +26,9 @@ type HeroRevealProps = {
  * Entrance of a page's first screen: label, title word by word, text, buttons, then the photo
  * opening from top to bottom. Adds no box of its own (`display: contents`), so it can wrap any
  * part of a grid or flex layout. The server HTML is hidden by CSS (`[data-hero]` in globals.css)
- * until the timeline is built, so nothing blinks; without JS or with reduced motion it is not hidden.
+ * until the timeline is built, so nothing blinks; without JS it is not hidden.
+ * With prefers-reduced-motion the same order plays as fades only: nothing rises, the photo fades in
+ * instead of opening.
  */
 export function HeroReveal({ children }: HeroRevealProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -37,12 +39,13 @@ export function HeroReveal({ children }: HeroRevealProps) {
       if (!el) return;
 
       const mm = gsap.matchMedia();
-      mm.add(motionQuery.ok, (context) => {
+      mm.add({ ok: motionQuery.ok, reduce: motionQuery.reduce }, (context) => {
+        const calm = Boolean(context.conditions?.reduce);
         // Wait for the site fonts: the fallback font wraps the title differently, so starting
         // early showed other line breaks and then words jumping when Martian Mono arrived.
         let cancelled = false;
         fontsReady(el, "[data-reveal]").then(() => {
-          if (!cancelled) context.add(() => play(el));
+          if (!cancelled) context.add(() => play(el, calm));
         });
         return () => {
           cancelled = true;
@@ -59,8 +62,9 @@ export function HeroReveal({ children }: HeroRevealProps) {
   );
 }
 
-/** Builds and plays the entrance inside `el`, then shows it. */
-function play(el: HTMLElement) {
+/** Builds and plays the entrance inside `el`, then shows it. `calm`: reduced motion, fades only. */
+function play(el: HTMLElement, calm: boolean) {
+  const rise = calm ? 0 : RISE;
   // Very slow load: the CSS failsafe has already shown the screen, so hiding it again would blink.
   if (getComputedStyle(el).visibility === "visible") return;
 
@@ -69,7 +73,7 @@ function play(el: HTMLElement) {
 
   const labels = pick("label");
   if (labels.length) {
-    tl.fromTo(labels, { autoAlpha: 0, y: RISE }, { autoAlpha: 1, y: 0, duration: 0.4 });
+    tl.fromTo(labels, { autoAlpha: 0, y: rise }, { autoAlpha: 1, y: 0, duration: 0.4 });
   }
 
   const titles = pick("title");
@@ -77,7 +81,7 @@ function play(el: HTMLElement) {
     const split = splitWords(titles);
     tl.fromTo(
       split.words,
-      { autoAlpha: 0, y: RISE * 1.5 },
+      { autoAlpha: 0, y: rise * 1.5 },
       {
         autoAlpha: 1,
         y: 0,
@@ -94,7 +98,7 @@ function play(el: HTMLElement) {
   if (texts.length) {
     tl.fromTo(
       texts,
-      { autoAlpha: 0, y: RISE },
+      { autoAlpha: 0, y: rise },
       { autoAlpha: 1, y: 0, duration: 0.5, stagger: { amount: 0.15 } },
       "-=0.35",
     );
@@ -105,14 +109,16 @@ function play(el: HTMLElement) {
   if (actions.length) {
     tl.fromTo(
       actions,
-      { autoAlpha: 0, y: RISE },
+      { autoAlpha: 0, y: rise },
       { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.1 },
       "-=0.3",
     );
   }
 
   const media = pick("media");
-  if (media.length) {
+  if (media.length && calm) {
+    tl.fromTo(media, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, "-=0.35");
+  } else if (media.length) {
     tl.fromTo(
       media,
       { clipPath: CLIP_HIDDEN },

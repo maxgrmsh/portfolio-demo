@@ -21,8 +21,9 @@ type DragBoardProps = {
 /**
  * A pinboard whose pieces can be dragged with a mouse or a finger and thrown (they glide to a stop
  * and stay inside the board). A picked-up piece straightens, grows a little and comes to the top;
- * on release it tilts back. With prefers-reduced-motion dragging still works, without the throw
- * and the easing. The reset button returns every piece to where it started.
+ * on release it tilts back. With prefers-reduced-motion dragging still works (the piece moves only
+ * with the pointer), without the throw, the growth and the easing: tilt and reset are instant.
+ * The reset button returns every piece to where it started.
  */
 export function DragBoard({
   children,
@@ -54,7 +55,8 @@ export function DragBoard({
           inertia: !reduce,
           edgeResistance: 0.75,
           onPress() {
-            gsap.to(this.target, { scale: 1.06, rotation: 0, duration: time, ease: "power2.out" });
+            // Reduced motion: the piece is not enlarged; it only straightens and comes to the top.
+            gsap.to(this.target, { scale: reduce ? 1 : 1.06, rotation: 0, duration: time, ease: "power2.out" });
           },
           onRelease() {
             const rest = (tilt.get(this.target) ?? 0) + gsap.utils.random(-3, 3);

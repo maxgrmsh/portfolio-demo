@@ -14,7 +14,8 @@ gsap.registerPlugin(Draggable, InertiaPlugin, ScrollTrigger, SplitText, useGSAP)
 // Спільні налаштування руху: тривалість і плавність за замовчуванням.
 gsap.defaults({ duration: 0.6, ease: "power2.out" });
 
-// Медіазапити для gsap.matchMedia(): анімуємо лише без prefers-reduced-motion.
+// Медіазапити для gsap.matchMedia(). Зі зменшеним рухом (reduce) лишаємо лише проявлення (opacity):
+// без зсувів, масштабу, обертання, розкриття clip-path і руху за скролом чи курсором.
 export const motionQuery = {
   ok: "(prefers-reduced-motion: no-preference)",
   reduce: "(prefers-reduced-motion: reduce)",

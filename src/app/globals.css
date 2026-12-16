@@ -90,11 +90,10 @@
 
 /*
  * First-screen entrance (HeroReveal): the server HTML is hidden until GSAP has set the start
- * states, so nothing blinks before the animation. Only where JS runs and motion is allowed,
- * the same condition as motionQuery.ok in src/lib/gsap.ts. If the script never runs,
- * the screen is shown after 3 s anyway.
+ * states, so nothing blinks before the animation. Wherever JS runs, also with reduced motion:
+ * there the entrance is a plain fade. If the script never runs, the screen is shown after 3 s anyway.
  */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) {
   [data-hero] {
     visibility: hidden;
     animation: hero-failsafe 0s 3s forwards;
@@ -106,10 +105,45 @@
  * Same condition and the same 3 s failsafe as the first screen; inside ScrollReveal only, so
  * components marked for it (WorkCard) still show as usual elsewhere, e.g. in Storybook.
  */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) {
   [data-scroll-root] [data-scroll] {
     visibility: hidden;
     animation: hero-failsafe 0s 3s forwards;
+  }
+}
+
+/*
+ * Page change on the site (React <ViewTransition default="page-fade"> around <main> in (site)/layout.tsx):
+ * the old page fades out while the new one fades in, 250 ms. Only opacity: no movement, no scaling.
+ * The admin (/keystatic) has its own root layout without it.
+ */
+::view-transition-old(.page-fade) {
+  animation: 250ms ease-out both page-fade-out;
+}
+::view-transition-new(.page-fade) {
+  animation: 250ms ease-out both page-fade-in;
+}
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Clicks during the short crossfade reach the new page instead of the transition overlay. */
+::view-transition {
+  pointer-events: none;
+}
+/*
+ * Reduced motion: the crossfade stays (it is only opacity), but the groups do not slide or resize
+ * from the old page's size and position to the new one; they take the new one at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none !important;
   }
 }
 

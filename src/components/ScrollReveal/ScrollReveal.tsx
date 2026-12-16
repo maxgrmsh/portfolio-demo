@@ -47,7 +47,9 @@ type ScrollRevealProps = {
  * Scroll entrances for everything below a page's first screen. Each marked element appears once,
  * when it scrolls into view, in 0.5–0.8 s. Adds no box of its own (`display: contents`).
  * Marked elements are hidden by CSS (`[data-scroll-root] [data-scroll]` in globals.css) until their
- * start state is set, so nothing blinks; without JS or with reduced motion nothing is hidden or moved.
+ * start state is set, so nothing blinks; without JS nothing is hidden.
+ * With prefers-reduced-motion the same entrances are fades only: nothing rises or scales, lines and
+ * photos fade in instead of drawing and opening, photos do not drift with the scroll.
  */
 export function ScrollReveal({ children }: ScrollRevealProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -58,11 +60,12 @@ export function ScrollReveal({ children }: ScrollRevealProps) {
       if (!el) return;
 
       const mm = gsap.matchMedia();
-      mm.add(motionQuery.ok, (context) => {
+      mm.add({ ok: motionQuery.ok, reduce: motionQuery.reduce }, (context) => {
+        const calm = Boolean(context.conditions?.reduce);
         // Headings are split into words: wait for their fonts, or the words would wrap differently.
         let cancelled = false;
         fontsReady(el, '[data-scroll="title"], [data-scroll="flow"] > :is(h2, h3, h4)').then(() => {
-          if (!cancelled) context.add(() => setup(el));
+          if (!cancelled) context.add(() => setup(el, calm));
         });
 
         // Trigger positions are measured once; when the page grows or shrinks later (a sent form,
@@ -101,16 +104,16 @@ function flowKind(node: HTMLElement): Exclude<ScrollKind, "flow"> {
 }
 
 /** Sets every start state, shows the marked elements and creates one trigger per entrance. */
-function setup(root: HTMLElement) {
+function setup(root: HTMLElement, calm: boolean) {
   const marked = gsap.utils.toArray<HTMLElement>("[data-scroll]", root);
   const batches: ScrollTrigger[][] = [];
 
   for (const node of marked) {
     const kind = node.dataset.scroll as ScrollKind;
     if (kind === "flow") {
-      for (const child of Array.from(node.children) as HTMLElement[]) reveal(child, flowKind(child), batches);
+      for (const child of Array.from(node.children) as HTMLElement[]) reveal(child, flowKind(child), batches, calm);
     } else {
-      reveal(node, kind, batches);
+      reveal(node, kind, batches, calm);
     }
   }
 
@@ -134,15 +137,19 @@ function showRows(rows: HTMLElement[]) {
   gsap.to(rows, { opacity: 1, y: 0, duration: 0.6, ease: EASE, stagger: 0.12, overwrite: true });
 }
 
-function reveal(node: HTMLElement, kind: Exclude<ScrollKind, "flow">, batches: ScrollTrigger[][]) {
+/** Sets up one entrance. `calm`: reduced motion, so opacity only, no shift, scale, clip or drift. */
+function reveal(node: HTMLElement, kind: Exclude<ScrollKind, "flow">, batches: ScrollTrigger[][], calm: boolean) {
   const once = { trigger: node, start: START, once: true };
+  const rise = calm ? 0 : RISE;
+  const fade = () =>
+    gsap.fromTo(node, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: EASE, scrollTrigger: once });
 
   switch (kind) {
     case "title": {
       const split = splitWords(node);
       gsap.fromTo(
         split.words,
-        { opacity: 0, yPercent: 60 },
+        { opacity: 0, yPercent: calm ? 0 : 60 },
         {
           opacity: 1,
           yPercent: 0,
@@ -157,6 +164,10 @@ function reveal(node: HTMLElement, kind: Exclude<ScrollKind, "flow">, batches: S
       return;
     }
     case "line":
+      if (calm) {
+        fade();
+        return;
+      }
       gsap.fromTo(
         node,
         { scaleX: 0, transformOrigin: "0% 50%" },
@@ -164,11 +175,11 @@ function reveal(node: HTMLElement, kind: Exclude<ScrollKind, "flow">, batches: S
       );
       return;
     case "text":
-      gsap.fromTo(node, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: 0.7, ease: EASE, scrollTrigger: once });
+      gsap.fromTo(node, { opacity: 0, y: rise }, { opacity: 1, y: 0, duration: 0.7, ease: EASE, scrollTrigger: once });
       return;
     case "items": {
       const rows = Array.from(node.children) as HTMLElement[];
-      gsap.set(rows, { opacity: 0, y: RISE });
+      gsap.set(rows, { opacity: 0, y: rise });
       // Rows reaching the screen together go one after another; rows further down wait for their turn.
       const triggers = ScrollTrigger.batch(rows, {
         start: START,
@@ -185,17 +196,24 @@ function reveal(node: HTMLElement, kind: Exclude<ScrollKind, "flow">, batches: S
       const tl = gsap.timeline({ scrollTrigger: once });
       rows.forEach((row, index) => {
         const at = index * SEQUENCE_STEP;
-        tl.fromTo(row, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: 0.7, ease: EASE }, at);
+        tl.fromTo(row, { opacity: 0, y: rise }, { opacity: 1, y: 0, duration: 0.7, ease: EASE }, at);
         const photo = row.querySelector<HTMLElement>('[data-scroll="media"]');
-        if (photo) {
+        // Calm: the photo simply fades in with its card.
+        if (photo && !calm) {
           tl.fromTo(photo, { clipPath: CLIP_HIDDEN }, { clipPath: CLIP_SHOWN, duration: 0.8, ease: "power3.inOut" }, at + 0.1);
         }
       });
       return;
     }
     case "media": {
+      const inSequence = Boolean(node.parentElement?.closest('[data-scroll="sequence"]'));
+      if (calm) {
+        // Fades in instead of opening; no drift. Inside a sequence it fades with its card.
+        if (!inSequence) fade();
+        return;
+      }
       // Inside a sequence the photo opens with its card; here it only drifts.
-      if (!node.parentElement?.closest('[data-scroll="sequence"]')) {
+      if (!inSequence) {
         gsap.fromTo(
           node,
           { clipPath: CLIP_HIDDEN },

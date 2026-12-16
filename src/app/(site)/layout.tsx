@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Button } from "@/components/Button/Button";
 import { CursorTrail } from "@/components/CursorTrail/CursorTrail";
 import { Navigation } from "@/components/Navigation/Navigation";
@@ -50,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-page px-4 pb-section">{children}</main>
+          {/* Page change: the content crossfades (CSS ".page-fade" in globals.css); header and footer stay. */}
+          <ViewTransition default="page-fade">
+            <main className="mx-auto w-full max-w-page px-4 pb-section">{children}</main>
+          </ViewTransition>
 
           <ScrollReveal>
             <footer>
