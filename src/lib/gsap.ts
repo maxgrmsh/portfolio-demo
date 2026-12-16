@@ -1,0 +1,20 @@
+"use client";
+
+// Єдина точка входу GSAP на сайті. Компоненти імпортують gsap, ScrollTrigger
+// і useGSAP лише звідси, щоб плагіни були зареєстровані й налаштування спільні.
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+// Спільні налаштування руху: тривалість і плавність за замовчуванням.
+gsap.defaults({ duration: 0.6, ease: "power2.out" });
+
+// Медіазапити для gsap.matchMedia(): анімуємо лише без prefers-reduced-motion.
+export const motionQuery = {
+  ok: "(prefers-reduced-motion: no-preference)",
+  reduce: "(prefers-reduced-motion: reduce)",
+} as const;
+
+export { gsap, ScrollTrigger, useGSAP };

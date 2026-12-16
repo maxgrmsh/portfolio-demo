@@ -9,6 +9,7 @@
 - Next.js (App Router)
 - TypeScript
 - Tailwind CSS v4 (токени в блоці `@theme` у `src/app/globals.css`)
+- GSAP з ScrollTrigger і `@gsap/react` (анімації)
 
 ## Робота з Git
 
@@ -41,6 +42,17 @@
 - **InfoCard** (`src/components/InfoCard/InfoCard.tsx`, Storybook: `Components/InfoCard`). Некликабельна інформаційна картка для переліків без окремих сторінок (напрями, послуги, проєкти). Пропси: `title` (заголовок `h3`), `number` (номер над назвою `accent-ink`), `description` (опис `ink-muted`), `note` (рукописна примітка `font-hand`, `accent-ink`, притиснута донизу); усі, крім `title`, необовʼязкові. Фон `surface`, рамка `line`, кути `rounded-card`, розтягується на висоту комірки сітки. Hover і фокусу немає. Якщо за пунктом є сторінка — `WorkCard`.
 
 Картинки компонентів лежать у `src/assets` і імпортуються в код. Після додавання нового файлу компонента перезапусти `npm run storybook`, інакше Storybook може не підхопити його класи.
+
+## Анімації (GSAP)
+
+- Для руху на сайті використовуємо GSAP (`gsap`, `@gsap/react`, плагін ScrollTrigger). Інших бібліотек анімацій і CSS-анімацій для появи блоків не додаємо; виняток — `animate-blink` з токенів.
+- Єдина точка входу: `src/lib/gsap.ts`. Він реєструє ScrollTrigger і `useGSAP`, задає спільні тривалість і плавність (`gsap.defaults`) і медіазапити `motionQuery`. Імпортуй `gsap`, `ScrollTrigger`, `useGSAP` лише звідти, не з `gsap` напряму.
+- Код анімацій живе в клієнтських компонентах-обгортках (`"use client"`) у `src/components/<Назва>/` з історією в Storybook, як інші компоненти. Сторінки й серверні компоненти (`WorkGrid` тощо) лишаються серверними й лише загортають свій вміст в обгортку.
+- Лише через `useGSAP` зі `scope` (ref на корінь обгортки); без `useEffect` і без селекторів поза scope. Прибирання при демонтажі робить `useGSAP`.
+- Повага до `prefers-reduced-motion`: анімації вмикаються в `gsap.matchMedia()` з `motionQuery.ok`; без руху вміст одразу видно.
+- Вміст має бути видимим без JavaScript: початковий стан (прозорість, зсув) задає GSAP (`gsap.from`), а не класи в розмітці.
+- Анімуємо `opacity` і трансформації (`x`, `y`, `scale`), не розміри й відступи.
+- Скіли GSAP для агентів лежать у `.agents/skills/gsap-*` (посилання в `.claude/skills/`), версія зафіксована в `skills-lock.json`.
 
 ## Правила
 
