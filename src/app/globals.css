@@ -88,6 +88,25 @@
   background-size: var(--spacing-grid) var(--spacing-grid);
 }
 
+/*
+ * First-screen entrance (HeroReveal): the server HTML is hidden until GSAP has set the start
+ * states, so nothing blinks before the animation. Only where JS runs and motion is allowed,
+ * the same condition as motionQuery.ok in src/lib/gsap.ts. If the script never runs,
+ * the screen is shown after 3 s anyway.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero] {
+    visibility: hidden;
+    animation: hero-failsafe 0s 3s forwards;
+  }
+}
+
+@keyframes hero-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-geologica), system-ui, sans-serif;
   --font-mono: var(--font-martian-mono), ui-monospace, monospace;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/Button/Button";
+import { CursorTrail } from "@/components/CursorTrail/CursorTrail";
 import { Navigation } from "@/components/Navigation/Navigation";
 import { PreviewBanner } from "@/app/_components/PreviewBanner";
 import { fontVariables } from "../fonts";
@@ -75,6 +76,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </footer>
         </div>
+        {/* Last in the body: over the page content (z auto), under the open mobile menu (z-10). */}
+        <CursorTrail />
       </body>
     </html>
   );

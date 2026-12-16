@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HeroReveal } from "@/components/HeroReveal/HeroReveal";
 import { getPreview, type CaseReader } from "@/lib/preview";
 import { getImageSize, getPublishedCases, isPreviewImage, previewImageSrc, reader } from "@/lib/work";
 import { CaseContent, collectImageSources, mapImageSources } from "./CaseContent";
@@ -82,31 +83,34 @@ function CaseView({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadCa
 
   return (
     <article aria-labelledby="case-title" className="mt-8 flex flex-col gap-8 md:mt-section">
-      <header className="flex flex-col items-start gap-6">
-        <p className={labelClass}>
-          <span className="border border-accent-ink px-2">{String(entry.order).padStart(2, "0")}</span>
-          Кейс
-          {/* Seen only in preview: outside it drafts have no page. */}
-          {entry.draft && <span className="bg-accent px-2 text-ink">Чернетка</span>}
-        </p>
-        <h1 id="case-title" className="font-mono text-heading md:text-display">
-          {entry.title}
-        </h1>
-        {entry.summary && <p className="font-sans text-lead text-ink-muted">{entry.summary}</p>}
-      </header>
+      <HeroReveal>
+        <header className="flex flex-col items-start gap-6">
+          <p data-reveal="label" className={labelClass}>
+            <span className="border border-accent-ink px-2">{String(entry.order).padStart(2, "0")}</span>
+            Кейс
+            {/* Seen only in preview: outside it drafts have no page. */}
+            {entry.draft && <span className="bg-accent px-2 text-ink">Чернетка</span>}
+          </p>
+          <h1 id="case-title" data-reveal="title" className="font-mono text-heading md:text-display">
+            {entry.title}
+          </h1>
+          {entry.summary && <p data-reveal="text" className="font-sans text-lead text-ink-muted">{entry.summary}</p>}
+        </header>
 
-      {cover && coverSize && (
-        <Image
-          src={cover}
-          alt={entry.coverAlt}
-          width={coverSize.width}
-          height={coverSize.height}
-          preload
-          unoptimized={isPreviewImage(cover)}
-          sizes="(min-width: 1224px) 1192px, 100vw"
-          className="aspect-cover w-full rounded-card border border-line object-cover"
-        />
-      )}
+        {cover && coverSize && (
+          <Image
+            data-reveal="media"
+            src={cover}
+            alt={entry.coverAlt}
+            width={coverSize.width}
+            height={coverSize.height}
+            preload
+            unoptimized={isPreviewImage(cover)}
+            sizes="(min-width: 1224px) 1192px, 100vw"
+            className="aspect-cover w-full rounded-card border border-line object-cover"
+          />
+        )}
+      </HeroReveal>
 
       <div className="grid gap-8 md:grid-cols-12 md:gap-6">
         <dl className="flex flex-col gap-6 self-start md:col-span-4">

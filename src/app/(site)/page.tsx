@@ -4,6 +4,7 @@ import portraitHero from "@/assets/portrait-hero.jpg";
 import { ContactForm } from "@/app/_components/ContactForm";
 import { WorkGrid } from "@/app/_components/WorkGrid";
 import { Button } from "@/components/Button/Button";
+import { HeroReveal } from "@/components/HeroReveal/HeroReveal";
 
 /** Hand-written notes for the numbered theses (placeholders until the service list is final). */
 const handNotes = ["пости, банери, розсилки", "плагіни й скрипти за клік", "воркшопи для редакцій"];
@@ -54,50 +55,54 @@ function ScribbleArrow() {
 export default function Home() {
   return (
     <>
-      <section
-        aria-labelledby="hero-title"
-        className="mt-8 grid gap-8 md:mt-section md:grid-cols-12 md:gap-6"
-      >
-        <div className="relative flex flex-col items-start gap-6 md:col-span-8">
-          <p className={labelClass}>
-            <SectionLabel n={1}>AI для медіа й команд</SectionLabel>
-          </p>
-          <h1 id="hero-title" className="font-mono text-heading md:text-display">
-            Автоматизую рутину медіа й команд з&nbsp;AI&#8209;агентами
-          </h1>
-          <p className="font-sans text-lead text-ink-muted">
-            Рішення — за людьми, рутина — за агентами.
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <Button size="lg" href="/contact">
-              Розказати про задачу →
-            </Button>
-            <Button variant="secondary" size="lg" href="/work">
-              Дивитись кейси
-            </Button>
+      <HeroReveal>
+        <section
+          aria-labelledby="hero-title"
+          className="mt-8 grid gap-8 md:mt-section md:grid-cols-12 md:gap-6"
+        >
+          <div className="relative flex flex-col items-start gap-6 md:col-span-8">
+            <p data-reveal="label" className={labelClass}>
+              <SectionLabel n={1}>AI для медіа й команд</SectionLabel>
+            </p>
+            <h1 id="hero-title" data-reveal="title" className="font-mono text-heading md:text-display">
+              Автоматизую рутину медіа й команд з&nbsp;AI&#8209;агентами
+            </h1>
+            <p data-reveal="text" className="font-sans text-lead text-ink-muted">
+              Рішення — за людьми, рутина — за агентами.
+            </p>
+            <div data-reveal="actions" className="flex flex-wrap gap-4">
+              <Button size="lg" href="/contact">
+                Розказати про задачу →
+              </Button>
+              <Button variant="secondary" size="lg" href="/work">
+                Дивитись кейси
+              </Button>
+            </div>
+
+            {/* Hand-written note: decorative, only where there is room for it. */}
+            <div
+              aria-hidden="true"
+              data-reveal="text"
+              className="pointer-events-none absolute left-4/5 top-1/3 hidden text-accent xl:block"
+            >
+              <ScribbleArrow />
+              <span className="block rotate-4 whitespace-nowrap font-hand text-heading">
+                це головне!
+              </span>
+            </div>
           </div>
 
-          {/* Hand-written note: decorative, only where there is room for it. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-4/5 top-1/3 hidden text-accent xl:block"
-          >
-            <ScribbleArrow />
-            <span className="block rotate-4 whitespace-nowrap font-hand text-heading">
-              це головне!
-            </span>
-          </div>
-        </div>
-
-        <Image
-          src={portraitHero}
-          alt="Чоловік у світлій лляній сорочці стоїть біля стіни з приколотими схемами процесів і помаранчевими стікерами"
-          placeholder="blur"
-          preload
-          sizes="(min-width: 1224px) 340px, (min-width: 768px) 28vw, 100vw"
-          className="aspect-portrait w-full object-cover md:col-span-4 md:w-5/6 md:justify-self-end"
-        />
-      </section>
+          <Image
+            data-reveal="media"
+            src={portraitHero}
+            alt="Чоловік у світлій лляній сорочці стоїть біля стіни з приколотими схемами процесів і помаранчевими стікерами"
+            placeholder="blur"
+            preload
+            sizes="(min-width: 1224px) 340px, (min-width: 768px) 28vw, 100vw"
+            className="aspect-portrait w-full object-cover md:col-span-4 md:w-5/6 md:justify-self-end"
+          />
+        </section>
+      </HeroReveal>
 
       <section aria-labelledby="cases-title" className="mt-section flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
