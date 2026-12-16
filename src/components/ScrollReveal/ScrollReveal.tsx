@@ -9,10 +9,12 @@ import { fontsReady, gsap, motionQuery, ScrollTrigger, splitWords, useGSAP } fro
  * - `line`: drawn from left to right (rules, borders made as elements);
  * - `text`: rises and fades in (paragraphs, buttons, blocks);
  * - `items`: its children one after another as they reach the screen (list rows, cards);
+ * - `sequence`: when the block reaches the screen, all its children one after another, with their
+ *   photos (`media` inside) opening in turn (the grid of case cards);
  * - `media`: the picture opens from top to bottom, then drifts slightly with the scroll;
  * - `flow`: rich text (the case text): each child gets a kind by its tag.
  */
-export type ScrollKind = "title" | "line" | "text" | "items" | "media" | "flow";
+export type ScrollKind = "title" | "line" | "text" | "items" | "sequence" | "media" | "flow";
 
 /**
  * Scroll position at which an element starts entering: when its top reaches 85% of the screen height.
@@ -30,6 +32,8 @@ function START(self: ScrollTrigger) {
  * element not shown yet stays in the tab order, and focusing it scrolls it into view and shows it. */
 const RISE = 32;
 const EASE = "power3.out";
+/** Gap between cards in a sequence, in s: each card is clearly seen starting on its own. */
+const SEQUENCE_STEP = 0.2;
 
 const CLIP_HIDDEN = "inset(0% 0% 100% 0%)";
 const CLIP_SHOWN = "inset(0% 0% 0% 0%)";
@@ -174,12 +178,30 @@ function reveal(node: HTMLElement, kind: Exclude<ScrollKind, "flow">, batches: S
       batches.push(triggers);
       return;
     }
+    case "sequence": {
+      // One trigger for the whole block: the cards come out one by one, each photo opening just after
+      // its card starts rising.
+      const rows = Array.from(node.children) as HTMLElement[];
+      const tl = gsap.timeline({ scrollTrigger: once });
+      rows.forEach((row, index) => {
+        const at = index * SEQUENCE_STEP;
+        tl.fromTo(row, { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: 0.7, ease: EASE }, at);
+        const photo = row.querySelector<HTMLElement>('[data-scroll="media"]');
+        if (photo) {
+          tl.fromTo(photo, { clipPath: CLIP_HIDDEN }, { clipPath: CLIP_SHOWN, duration: 0.8, ease: "power3.inOut" }, at + 0.1);
+        }
+      });
+      return;
+    }
     case "media": {
-      gsap.fromTo(
-        node,
-        { clipPath: CLIP_HIDDEN },
-        { clipPath: CLIP_SHOWN, duration: 0.8, ease: "power3.inOut", scrollTrigger: once },
-      );
+      // Inside a sequence the photo opens with its card; here it only drifts.
+      if (!node.parentElement?.closest('[data-scroll="sequence"]')) {
+        gsap.fromTo(
+          node,
+          { clipPath: CLIP_HIDDEN },
+          { clipPath: CLIP_SHOWN, duration: 0.8, ease: "power3.inOut", scrollTrigger: once },
+        );
+      }
       // Drift with the scroll: a photo inside a frame (overflow-hidden) is enlarged a little and slides
       // in it; a picture without a frame moves a little itself.
       const picture = node.tagName === "IMG" ? null : node.querySelector("img");
