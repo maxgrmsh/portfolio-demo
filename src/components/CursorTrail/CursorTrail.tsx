@@ -24,8 +24,8 @@ const pieces = [
   </span>,
 ];
 
-/** Where the cursor is ignored: typing in a form should stay calm. */
-const QUIET_ZONE = "input, textarea, select, [contenteditable]";
+/** Where the cursor is ignored: typing in a form and dragging board pieces (DragBoard) should stay calm. */
+const QUIET_ZONE = "input, textarea, select, [contenteditable], [data-drag]";
 
 type CursorTrailProps = {
   /** Distance in px the cursor travels before the next piece drops. Bigger means fewer pieces. */

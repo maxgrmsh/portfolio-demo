@@ -4,10 +4,8 @@ import portraitHero from "@/assets/portrait-hero.jpg";
 import { ContactForm } from "@/app/_components/ContactForm";
 import { WorkGrid } from "@/app/_components/WorkGrid";
 import { Button } from "@/components/Button/Button";
+import { ServicesBoard } from "@/components/sections/ServicesBoard";
 import { HeroReveal } from "@/components/HeroReveal/HeroReveal";
-
-/** Hand-written notes for the numbered theses (placeholders until the service list is final). */
-const handNotes = ["пости, банери, розсилки", "плагіни й скрипти за клік", "воркшопи для редакцій"];
 
 /** Two-digit footnote number: 1 → "01". */
 function footnote(n: number) {
@@ -124,7 +122,7 @@ export default function Home() {
           <SectionLabel n={3}>Що я роблю</SectionLabel>
         </h2>
 
-        <div className="flex flex-col gap-8 md:col-span-8">
+        <div className="md:col-span-7">
           {/* Manifesto: muted context, key theses in ink with a highlighter. */}
           <p className="font-sans text-statement text-ink-muted">
             Щодня команди витрачають години на те, що можна віддати машині.{" "}
@@ -135,15 +133,11 @@ export default function Home() {
             </span>{" "}
             Людям лишається робота, яку може зробити тільки людина.
           </p>
+        </div>
 
-          {/* Hand-written margin notes for the numbered theses, like notes pinned to a board. */}
-          <ol className="flex flex-wrap gap-x-8 gap-y-2 font-hand text-lead text-accent-ink md:text-heading">
-            {handNotes.map((note, index) => (
-              <li key={note} className={index % 2 ? "rotate-1" : "-rotate-2"}>
-                {footnote(index + 1)} — {note}
-              </li>
-            ))}
-          </ol>
+        {/* The numbered theses as notes pinned to a board, with graphics to drag around. */}
+        <div className="md:col-span-5">
+          <ServicesBoard />
         </div>
       </section>
 

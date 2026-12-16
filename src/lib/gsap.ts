@@ -3,11 +3,13 @@
 // Єдина точка входу GSAP на сайті. Компоненти імпортують gsap, ScrollTrigger
 // і useGSAP лише звідси, щоб плагіни були зареєстровані й налаштування спільні.
 import { gsap } from "gsap";
+import { Draggable } from "gsap/Draggable";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+gsap.registerPlugin(Draggable, InertiaPlugin, ScrollTrigger, SplitText, useGSAP);
 
 // Спільні налаштування руху: тривалість і плавність за замовчуванням.
 gsap.defaults({ duration: 0.6, ease: "power2.out" });
@@ -20,4 +22,4 @@ export const motionQuery = {
   pointer: "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
 } as const;
 
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+export { Draggable, gsap, InertiaPlugin, ScrollTrigger, SplitText, useGSAP };
