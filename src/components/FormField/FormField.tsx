@@ -61,15 +61,20 @@ export type FormFieldProps = FormFieldInputProps | FormFieldTextareaProps;
 
 const fieldBase =
   "block w-full rounded-control border-2 px-4 py-3 font-sans text-body " +
-  "placeholder:text-ink-muted transition-colors " +
-  "outline-ink focus:outline-2 focus:outline-offset-2";
+  "placeholder:text-ink-muted caret-accent-ink " +
+  // States change smoothly in 200 ms: border, background and the focus outline.
+  "transition-all duration-200 ease-out " +
+  // The outline is always there, 0 wide; focus grows it to 2 with a gap of 2, so it never pops in.
+  "outline-0 outline-offset-0 outline-ink focus:outline-2 focus:outline-offset-2";
 
 // The textarea grows only vertically, so it never breaks the column width.
 const textareaExtra = "resize-y";
 
 // Background and text colour live only in state classes, so they never compete.
-const fieldNormal = "bg-surface text-ink border-ink-muted hover:border-ink focus:border-ink";
-const fieldError = "bg-surface text-ink border-danger";
+// Press (mouse down in the field) and focus: the field dims a little to `canvas`, the page colour.
+const fieldNormal =
+  "bg-surface text-ink border-ink-muted hover:border-ink focus:border-ink active:bg-canvas focus:bg-canvas";
+const fieldError = "bg-surface text-ink border-danger active:bg-canvas focus:bg-canvas";
 const fieldDisabled = "cursor-not-allowed border-line bg-line text-ink-muted";
 
 /**
@@ -110,10 +115,14 @@ export function FormField({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className="group flex w-full flex-col gap-2">
       <label
         htmlFor={fieldId}
-        className={`font-mono text-caption uppercase ${disabled ? "text-ink-muted" : "text-ink"}`}
+        className={
+          "font-mono text-caption uppercase transition-colors duration-200 ease-out " +
+          // While the field has focus its label turns accent, so the active field is easy to find.
+          (disabled ? "text-ink-muted" : "text-ink group-focus-within:text-accent-ink")
+        }
       >
         {label}
       </label>

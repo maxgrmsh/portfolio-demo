@@ -37,9 +37,14 @@ export interface ButtonProps
 
 const base =
   "inline-flex items-center justify-center gap-2 whitespace-nowrap " +
-  "rounded-control border-2 font-mono text-caption uppercase transition-colors " +
-  // Outline colour is constant so it does not animate; only style/width appear on focus.
-  "outline-ink focus-visible:outline-2 focus-visible:outline-offset-2";
+  "rounded-control border-2 font-mono text-caption uppercase " +
+  // States change smoothly in 200 ms: colours, the focus outline and the press.
+  "transition-all duration-200 ease-out " +
+  // The outline is always there, 0 wide; keyboard focus grows it to 2 with a gap of 2, so it never pops in.
+  "outline-0 outline-offset-0 outline-ink focus-visible:outline-2 focus-visible:outline-offset-2";
+
+/** Press: the button sinks a little (only when motion is allowed). Not for a disabled button. */
+const press = "motion-safe:active:scale-97";
 
 const sizes: Record<ButtonSize, string> = {
   md: "px-4 py-3",
@@ -47,10 +52,8 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary:
-    "border-accent bg-accent text-ink hover:border-ink hover:bg-ink hover:text-canvas",
-  secondary:
-    "border-ink-muted bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-canvas",
+  primary: `border-accent bg-accent text-ink hover:border-ink hover:bg-ink hover:text-canvas ${press}`,
+  secondary: `border-ink-muted bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-canvas ${press}`,
 };
 
 const disabledStyle = "cursor-not-allowed border-line bg-line text-ink-muted";
