@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, motionQuery, SplitText, useGSAP } from "@/lib/gsap";
+import { fontsReady, gsap, motionQuery, splitWords, useGSAP } from "@/lib/gsap";
 
 /** Parts of a first screen, in the order they appear. Mark elements with `data-reveal="<slot>"`. */
 export const revealSlots = ["label", "title", "text", "actions", "media"] as const;
@@ -9,9 +9,6 @@ export type RevealSlot = (typeof revealSlots)[number];
 
 /** The whole entrance never takes longer than this, whatever the title length. */
 const MAX_SECONDS = 1.5;
-
-/** Longest wait for the site fonts before the entrance starts anyway (CSS failsafe shows the screen at 3 s). */
-const FONT_WAIT_MS = 1500;
 
 /** Rise for text and buttons, in px. */
 const RISE = 16;
@@ -44,7 +41,7 @@ export function HeroReveal({ children }: HeroRevealProps) {
         // Wait for the site fonts: the fallback font wraps the title differently, so starting
         // early showed other line breaks and then words jumping when Martian Mono arrived.
         let cancelled = false;
-        fontsReady(el).then(() => {
+        fontsReady(el, "[data-reveal]").then(() => {
           if (!cancelled) context.add(() => play(el));
         });
         return () => {
@@ -62,23 +59,6 @@ export function HeroReveal({ children }: HeroRevealProps) {
   );
 }
 
-/**
- * Resolves when the fonts of the marked text inside `el` have loaded, or after FONT_WAIT_MS so a
- * slow font never blocks the page. Each face is requested explicitly: document.fonts.ready alone
- * resolves before the browser has even asked for a font the hidden text will need.
- */
-function fontsReady(el: HTMLElement) {
-  const loads = gsap.utils.toArray<HTMLElement>("[data-reveal]", el).map((node) => {
-    const style = getComputedStyle(node);
-    const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    return document.fonts.load(font, node.textContent || undefined).catch(() => []);
-  });
-  return Promise.race([
-    Promise.all(loads).then(() => document.fonts.ready),
-    new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
-  ]);
-}
-
 /** Builds and plays the entrance inside `el`, then shows it. */
 function play(el: HTMLElement) {
   // Very slow load: the CSS failsafe has already shown the screen, so hiding it again would blink.
@@ -94,13 +74,7 @@ function play(el: HTMLElement) {
 
   const titles = pick("title");
   if (titles.length) {
-    // Split only on ordinary spaces and keep &nbsp; as is, so "з AI" still never breaks apart.
-    // A RegExp delimiter alone drops the spaces between words, so they are put back with replaceWith.
-    const split = SplitText.create(titles, {
-      type: "words",
-      reduceWhiteSpace: false,
-      wordDelimiter: { delimiter: / /, replaceWith: " " },
-    });
+    const split = splitWords(titles);
     tl.fromTo(
       split.words,
       { autoAlpha: 0, y: RISE * 1.5 },

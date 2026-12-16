@@ -18,10 +18,11 @@ export function AboutExperience() {
         className="flex items-center gap-3 font-mono text-caption uppercase text-accent-ink"
       >
         <span className="border border-accent-ink px-2">03</span>
-        Досвід
+        <span data-scroll="title">Досвід</span>
+        <span aria-hidden="true" data-scroll="line" className="h-px grow bg-line" />
       </h2>
 
-      <ul className="grid gap-6 md:grid-cols-3">
+      <ul data-scroll="items" className="grid gap-6 md:grid-cols-3">
         {projects.map((project) => (
           <li key={project.title}>
             <InfoCard title={project.title} description={project.result} />

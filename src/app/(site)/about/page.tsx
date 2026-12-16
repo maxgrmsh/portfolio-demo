@@ -3,6 +3,7 @@ import { AboutApproach } from "@/components/sections/AboutApproach";
 import { AboutContact } from "@/components/sections/AboutContact";
 import { AboutExperience } from "@/components/sections/AboutExperience";
 import { AboutIntro } from "@/components/sections/AboutIntro";
+import { ScrollReveal } from "@/components/ScrollReveal/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Про мене — maxharmash",
@@ -14,9 +15,11 @@ export default function AboutPage() {
   return (
     <>
       <AboutIntro />
-      <AboutApproach />
-      <AboutExperience />
-      <AboutContact />
+      <ScrollReveal>
+        <AboutApproach />
+        <AboutExperience />
+        <AboutContact />
+      </ScrollReveal>
     </>
   );
 }

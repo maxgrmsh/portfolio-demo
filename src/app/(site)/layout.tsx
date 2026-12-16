@@ -4,6 +4,7 @@ import { Button } from "@/components/Button/Button";
 import { CursorTrail } from "@/components/CursorTrail/CursorTrail";
 import { Navigation } from "@/components/Navigation/Navigation";
 import { PreviewBanner } from "@/app/_components/PreviewBanner";
+import { ScrollReveal } from "@/components/ScrollReveal/ScrollReveal";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -51,30 +52,35 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
           <main className="mx-auto w-full max-w-page px-4 pb-section">{children}</main>
 
-          <footer className="border-t border-line">
-            {/* Logo, menu and copyright centred: stacked below md, one row from md. */}
-            <div className="mx-auto flex w-full max-w-page flex-col items-center gap-6 px-4 py-8 text-center md:flex-row md:justify-center md:gap-8">
-              <Link
-                href="/"
-                className="flex items-center font-mono text-lead outline-ink focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                maxharmash
-                <span aria-hidden="true" className="h-6 w-3 bg-accent" />
-              </Link>
-              <nav aria-label="Навігація у футері">
-                <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3">
-                  {navItems.map((item) => (
-                    <li key={item.href}>
-                      <Link href={item.href} className={footerLinkClass}>
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <p className="font-mono text-caption text-ink-muted">© 2026 maxharmash</p>
-            </div>
-          </footer>
+          <ScrollReveal>
+            <footer>
+              {/* Top rule, drawn on scroll. */}
+              <span aria-hidden="true" data-scroll="line" className="block h-px bg-line" />
+              {/* Logo, menu and copyright centred: stacked below md, one row from md. */}
+              <div className="mx-auto flex w-full max-w-page flex-col items-center gap-6 px-4 py-8 text-center md:flex-row md:justify-center md:gap-8">
+                <Link
+                  data-scroll="text"
+                  href="/"
+                  className="flex items-center font-mono text-lead outline-ink focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  maxharmash
+                  <span aria-hidden="true" className="h-6 w-3 bg-accent" />
+                </Link>
+                <nav aria-label="Навігація у футері">
+                  <ul data-scroll="items" className="flex flex-wrap justify-center gap-x-6 gap-y-3">
+                    {navItems.map((item) => (
+                      <li key={item.href}>
+                        <Link href={item.href} className={footerLinkClass}>
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <p data-scroll="text" className="font-mono text-caption text-ink-muted">© 2026 maxharmash</p>
+              </div>
+            </footer>
+          </ScrollReveal>
         </div>
         {/* Last in the body: over the page content (z auto), under the open mobile menu (z-10). */}
         <CursorTrail />

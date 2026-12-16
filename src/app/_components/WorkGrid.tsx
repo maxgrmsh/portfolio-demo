@@ -15,7 +15,7 @@ export async function WorkGrid({ limit }: { limit?: number }) {
   if (!cards.length) return null;
 
   return (
-    <ul className="grid gap-8 md:grid-cols-3 md:gap-6">
+    <ul data-scroll="items" className="grid gap-8 md:grid-cols-3 md:gap-6">
       {cards.map((card) => (
         <li key={card.slug}>
           <WorkCard

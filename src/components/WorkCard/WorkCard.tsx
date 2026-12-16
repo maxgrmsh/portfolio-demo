@@ -36,14 +36,17 @@ export function WorkCard({ title, description, href, cover, coverAlt }: WorkCard
       }
     >
       {cover ? (
-        <Image
-          src={cover}
-          alt={coverAlt}
-          // Blur preview exists only for imported pictures; Keystatic covers load without it.
-          placeholder={cover.blurDataURL ? "blur" : "empty"}
-          sizes="(min-width: 768px) 33vw, 100vw"
-          className={`${coverClass} object-cover`}
-        />
+        // The frame opens on scroll inside ScrollReveal and the photo drifts in it; elsewhere the mark does nothing.
+        <span data-scroll="media" className={`${coverClass} block overflow-hidden`}>
+          <Image
+            src={cover}
+            alt={coverAlt}
+            // Blur preview exists only for imported pictures; Keystatic covers load without it.
+            placeholder={cover.blurDataURL ? "blur" : "empty"}
+            sizes="(min-width: 768px) 33vw, 100vw"
+            className="h-full w-full object-cover"
+          />
+        </span>
       ) : (
         <span aria-hidden="true" className={`${coverClass} block bg-surface`} />
       )}

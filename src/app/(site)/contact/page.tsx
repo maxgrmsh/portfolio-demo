@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactFormSection } from "@/components/sections/ContactFormSection";
 import { ContactIntro } from "@/components/sections/ContactIntro";
+import { ScrollReveal } from "@/components/ScrollReveal/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Контакти — maxharmash",
@@ -15,7 +16,9 @@ export default function ContactPage() {
   return (
     <>
       <ContactIntro />
-      <ContactFormSection />
+      <ScrollReveal>
+        <ContactFormSection />
+      </ScrollReveal>
     </>
   );
 }

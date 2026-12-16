@@ -6,6 +6,7 @@ import { WorkGrid } from "@/app/_components/WorkGrid";
 import { Button } from "@/components/Button/Button";
 import { ServicesBoard } from "@/components/sections/ServicesBoard";
 import { HeroReveal } from "@/components/HeroReveal/HeroReveal";
+import { ScrollReveal } from "@/components/ScrollReveal/ScrollReveal";
 
 /** Two-digit footnote number: 1 → "01". */
 function footnote(n: number) {
@@ -22,12 +23,16 @@ function highlight(text: string, n: number) {
   );
 }
 
-/** Numbered section label: "01 AI для медіа й команд". */
-function SectionLabel({ n, children }: { n: number; children: ReactNode }) {
+/**
+ * Numbered section label: "01 AI для медіа й команд".
+ * `scroll`: the text appears word by word on scroll (ScrollReveal); `line` adds a rule drawn after it.
+ */
+function SectionLabel({ n, children, scroll, line }: { n: number; children: ReactNode; scroll?: boolean; line?: boolean }) {
   return (
     <>
       <span className="border border-accent-ink px-2">{footnote(n)}</span>
-      {children}
+      {scroll ? <span data-scroll="title">{children}</span> : children}
+      {line && <span aria-hidden="true" data-scroll="line" className="h-px grow bg-line" />}
     </>
   );
 }
@@ -102,91 +107,103 @@ export default function Home() {
         </section>
       </HeroReveal>
 
-      <section aria-labelledby="cases-title" className="mt-section flex flex-col gap-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="cases-title" className={labelClass}>
-            <SectionLabel n={2}>Останні кейси</SectionLabel>
-          </h2>
-          <Button variant="secondary" href="/work">
-            Усі роботи →
-          </Button>
-        </div>
-        <WorkGrid limit={3} />
-      </section>
-
-      <section
-        aria-labelledby="services-title"
-        className="mt-section grid gap-8 md:grid-cols-12 md:gap-6"
-      >
-        <h2 id="services-title" className={`${labelClass} md:col-span-12`}>
-          <SectionLabel n={3}>Що я роблю</SectionLabel>
-        </h2>
-
-        <div className="md:col-span-7">
-          {/* Manifesto: muted context, key theses in ink with a highlighter. */}
-          <p className="font-sans text-statement text-ink-muted">
-            Щодня команди витрачають години на те, що можна віддати машині.{" "}
-            <span className="text-ink">
-              Я налаштовую {highlight("агентів для контенту", 1)}, роблю{" "}
-              {highlight("інструменти за один клік", 2)} і вчу{" "}
-              {highlight("редакції працювати з AI", 3)}.
-            </span>{" "}
-            Людям лишається робота, яку може зробити тільки людина.
-          </p>
-        </div>
-
-        {/* The numbered theses as notes pinned to a board, with graphics to drag around. */}
-        <div className="md:col-span-5">
-          <ServicesBoard />
-        </div>
-      </section>
-
-      <section
-        id="about"
-        aria-labelledby="about-title"
-        className="mt-section grid scroll-mt-8 gap-8 md:grid-cols-12 md:gap-6"
-      >
-        <h2 id="about-title" className={`${labelClass} md:col-span-12`}>
-          <SectionLabel n={4}>Про мене коротко</SectionLabel>
-        </h2>
-        <div className="flex flex-col gap-4 font-sans text-lead md:col-span-8">
-          <p>
-            Я починаю не з агентів, а з процесу: дивлюся, де команда щодня втрачає години на
-            однакові дії.
-          </p>
-          <p className="text-ink-muted">
-            Цю частину забирають агенти й інструменти за один клік. Рішення, перевірка й
-            творча робота лишаються за людьми, а команду я вчу працювати з AI самостійно.
-          </p>
-          <div>
-            <Button variant="secondary" href="/about">
-              Більше про мене →
-            </Button>
+      <ScrollReveal>
+        <section aria-labelledby="cases-title" className="mt-section flex flex-col gap-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 id="cases-title" className={`${labelClass} grow`}>
+              <SectionLabel n={2} scroll line>
+                Останні кейси
+              </SectionLabel>
+            </h2>
+            <div data-scroll="text">
+              <Button variant="secondary" href="/work">
+                Усі роботи →
+              </Button>
+            </div>
           </div>
-        </div>
-      </section>
+          <WorkGrid limit={3} />
+        </section>
 
-      <section
-        id="contact"
-        aria-labelledby="contact-title"
-        className="mt-section grid scroll-mt-8 gap-8 border border-line bg-surface p-6 md:p-8 lg:grid-cols-12 lg:gap-6"
-      >
-        <div className="flex flex-col items-start gap-6 lg:col-span-5">
-          <p className={labelClass}>
-            <SectionLabel n={5}>Заявка</SectionLabel>
-          </p>
-          <h2 id="contact-title" className="font-mono text-heading">
-            Розкажіть про задачу
+        <section
+          aria-labelledby="services-title"
+          className="mt-section grid gap-8 md:grid-cols-12 md:gap-6"
+        >
+          <h2 id="services-title" className={`${labelClass} md:col-span-12`}>
+            <SectionLabel n={3} scroll line>
+              Що я роблю
+            </SectionLabel>
           </h2>
-          <p className="font-sans text-lead text-ink-muted">
-            Можна без готового ТЗ: опишіть, який процес з&apos;їдає час і скільки людей у ньому.
-          </p>
-        </div>
 
-        <div className="lg:col-span-6 lg:col-start-7">
-          <ContactForm />
-        </div>
-      </section>
+          <div className="md:col-span-7">
+            {/* Manifesto: muted context, key theses in ink with a highlighter. */}
+            <p data-scroll="text" className="font-sans text-statement text-ink-muted">
+              Щодня команди витрачають години на те, що можна віддати машині.{" "}
+              <span className="text-ink">
+                Я налаштовую {highlight("агентів для контенту", 1)}, роблю{" "}
+                {highlight("інструменти за один клік", 2)} і вчу{" "}
+                {highlight("редакції працювати з AI", 3)}.
+              </span>{" "}
+              Людям лишається робота, яку може зробити тільки людина.
+            </p>
+          </div>
+
+          {/* The numbered theses as notes pinned to a board, with graphics to drag around. */}
+          <div data-scroll="text" className="md:col-span-5">
+            <ServicesBoard />
+          </div>
+        </section>
+
+        <section
+          id="about"
+          aria-labelledby="about-title"
+          className="mt-section grid scroll-mt-8 gap-8 md:grid-cols-12 md:gap-6"
+        >
+          <h2 id="about-title" className={`${labelClass} md:col-span-12`}>
+            <SectionLabel n={4} scroll line>
+              Про мене коротко
+            </SectionLabel>
+          </h2>
+          <div className="flex flex-col gap-4 font-sans text-lead md:col-span-8">
+            <p data-scroll="text">
+              Я починаю не з агентів, а з процесу: дивлюся, де команда щодня втрачає години на
+              однакові дії.
+            </p>
+            <p data-scroll="text" className="text-ink-muted">
+              Цю частину забирають агенти й інструменти за один клік. Рішення, перевірка й
+              творча робота лишаються за людьми, а команду я вчу працювати з AI самостійно.
+            </p>
+            <div data-scroll="text">
+              <Button variant="secondary" href="/about">
+                Більше про мене →
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="contact"
+          aria-labelledby="contact-title"
+          className="mt-section grid scroll-mt-8 gap-8 border border-line bg-surface p-6 md:p-8 lg:grid-cols-12 lg:gap-6"
+        >
+          <div className="flex flex-col items-start gap-6 lg:col-span-5">
+            <p className={labelClass}>
+              <SectionLabel n={5} scroll>
+                Заявка
+              </SectionLabel>
+            </p>
+            <h2 id="contact-title" data-scroll="title" className="font-mono text-heading">
+              Розкажіть про задачу
+            </h2>
+            <p data-scroll="text" className="font-sans text-lead text-ink-muted">
+              Можна без готового ТЗ: опишіть, який процес з&apos;їдає час і скільки людей у ньому.
+            </p>
+          </div>
+
+          <div data-scroll="text" className="lg:col-span-6 lg:col-start-7">
+            <ContactForm />
+          </div>
+        </section>
+      </ScrollReveal>
     </>
   );
 }

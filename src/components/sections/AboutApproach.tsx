@@ -18,16 +18,17 @@ export function AboutApproach() {
         className="flex items-center gap-3 font-mono text-caption uppercase text-accent-ink"
       >
         <span className="border border-accent-ink px-2">02</span>
-        Підхід
+        <span data-scroll="title">Підхід</span>
+        <span aria-hidden="true" data-scroll="line" className="h-px grow bg-line" />
       </h2>
 
-      <p className="font-sans text-statement text-ink-muted">
+      <p data-scroll="text" className="font-sans text-statement text-ink-muted">
         Щодня команди витрачають години на те, що можна віддати машині.{" "}
         <span className="text-ink">Цю частину забирають агенти,</span> а людям лишається робота,
         яку може зробити тільки людина.
       </p>
 
-      <ol className="grid gap-6 md:grid-cols-3">
+      <ol data-scroll="items" className="grid gap-6 md:grid-cols-3">
         {directions.map((item, index) => (
           <li key={item.title}>
             <InfoCard

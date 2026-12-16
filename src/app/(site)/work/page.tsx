@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { WorkGrid } from "@/app/_components/WorkGrid";
 import { HeroReveal } from "@/components/HeroReveal/HeroReveal";
+import { ScrollReveal } from "@/components/ScrollReveal/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Роботи — maxharmash",
@@ -26,7 +27,9 @@ export default function WorkPage() {
         </div>
       </HeroReveal>
 
-      <WorkGrid />
+      <ScrollReveal>
+        <WorkGrid />
+      </ScrollReveal>
     </section>
   );
 }

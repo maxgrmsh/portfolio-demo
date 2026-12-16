@@ -101,6 +101,18 @@
   }
 }
 
+/*
+ * Scroll entrances (ScrollReveal): marked elements are hidden until their start state is set.
+ * Same condition and the same 3 s failsafe as the first screen; inside ScrollReveal only, so
+ * components marked for it (WorkCard) still show as usual elsewhere, e.g. in Storybook.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-scroll-root] [data-scroll] {
+    visibility: hidden;
+    animation: hero-failsafe 0s 3s forwards;
+  }
+}
+
 @keyframes hero-failsafe {
   to {
     visibility: visible;

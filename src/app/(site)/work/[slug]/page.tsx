@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HeroReveal } from "@/components/HeroReveal/HeroReveal";
+import { ScrollReveal } from "@/components/ScrollReveal/ScrollReveal";
 import { getPreview, type CaseReader } from "@/lib/preview";
 import { getImageSize, getPublishedCases, isPreviewImage, previewImageSrc, reader } from "@/lib/work";
 import { CaseContent, collectImageSources, mapImageSources } from "./CaseContent";
@@ -112,52 +113,59 @@ function CaseView({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadCa
         )}
       </HeroReveal>
 
-      <div className="grid gap-8 md:grid-cols-12 md:gap-6">
-        <dl className="flex flex-col gap-6 self-start md:col-span-4">
-          {entry.role && (
-            <div className="flex flex-col gap-2">
-              <dt className={termClass}>Роль</dt>
-              <dd className="font-sans text-body">{entry.role}</dd>
-            </div>
-          )}
-          {entry.year !== null && (
-            <div className="flex flex-col gap-2">
-              <dt className={termClass}>Рік</dt>
-              <dd className="font-sans text-body">{entry.year}</dd>
-            </div>
-          )}
-          {entry.tags.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <dt className={termClass}>Теги</dt>
-              <dd>
-                <ul className="flex flex-wrap gap-2">
-                  {entry.tags.map((tag) => (
-                    <li key={tag} className="border border-line bg-surface px-2 font-mono text-caption">
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          )}
-        </dl>
+      <ScrollReveal>
+        <div className="grid gap-8 md:grid-cols-12 md:gap-6">
+          <dl data-scroll="items" className="flex flex-col gap-6 self-start md:col-span-4">
+            {entry.role && (
+              <div className="flex flex-col gap-2">
+                <dt className={termClass}>Роль</dt>
+                <dd className="font-sans text-body">{entry.role}</dd>
+              </div>
+            )}
+            {entry.year !== null && (
+              <div className="flex flex-col gap-2">
+                <dt className={termClass}>Рік</dt>
+                <dd className="font-sans text-body">{entry.year}</dd>
+              </div>
+            )}
+            {entry.tags.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <dt className={termClass}>Теги</dt>
+                <dd>
+                  <ul className="flex flex-wrap gap-2">
+                    {entry.tags.map((tag) => (
+                      <li key={tag} className="border border-line bg-surface px-2 font-mono text-caption">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
 
-        <div className="flex flex-col gap-6 md:col-span-8">
-          <CaseContent tree={tree} sizes={sizes} />
+          <div data-scroll="flow" className="flex flex-col gap-6 md:col-span-8">
+            <CaseContent tree={tree} sizes={sizes} />
+          </div>
         </div>
-      </div>
 
-      {next && (
-        <nav aria-label="Наступний кейс" className="mt-section flex flex-col gap-4 border-t border-line pt-8">
-          <p className={labelClass}>Наступний кейс</p>
-          <Link
-            href={`/work/${next.slug}`}
-            className="self-start font-mono text-heading outline-ink transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            {next.title} →
-          </Link>
-        </nav>
-      )}
+        {next && (
+          <nav aria-label="Наступний кейс" className="mt-section flex flex-col gap-4">
+            {/* The rule above the link, drawn on scroll. */}
+            <span aria-hidden="true" data-scroll="line" className="mb-4 h-px bg-line" />
+            <p className={labelClass}>
+              <span data-scroll="title">Наступний кейс</span>
+            </p>
+            <Link
+              data-scroll="text"
+              href={`/work/${next.slug}`}
+              className="self-start font-mono text-heading outline-ink transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {next.title} →
+            </Link>
+          </nav>
+        )}
+      </ScrollReveal>
     </article>
   );
 }
